@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>譲渡会カレンダー 団体ページ</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", sans-serif; background: #fdf8f2; color: #4a3f35; padding: 20px 16px 60px; }
+  .wrap { max-width: 640px; margin: 0 auto; }
+  h1 { font-size: 20px; color: #a06a3b; margin-bottom: 6px; }
+  h2 { font-size: 15px; color: #a06a3b; margin: 24px 0 10px; }
+  .sub { font-size: 13px; color: #b8a695; margin-bottom: 16px; line-height: 1.7; }
+  .card { background: #fff; border-radius: 14px; padding: 16px; margin-bottom: 10px; box-shadow: 0 2px 8px rgba(200,150,100,.15); font-size: 14px; line-height: 1.7; }
+  label { display: block; font-size: 13px; font-weight: bold; color: #a06a3b; margin: 14px 0 5px; }
+  input, select, textarea { width: 100%; border: 2px solid #f2e2d2; border-radius: 10px; padding: 11px; font-size: 16px; font-family: inherit; background: #fffdf9; }
+  .row2 { display: flex; gap: 10px; } .row2 > div { flex: 1; }
+  button { border: none; border-radius: 999px; padding: 13px 24px; font-weight: bold; cursor: pointer; font-size: 15px; width: 100%; margin-top: 16px; background: linear-gradient(135deg,#ffb26b,#ff8fab); color: #fff; }
+  .hidden { display: none; }
+  .empty { color: #b8a695; text-align: center; padding: 20px 0; }
+  .status { font-size: 11px; border-radius: 999px; padding: 2px 8px; background: #fff3e6; color: #e8734a; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🐾 団体ページ</h1>
+  <p class="sub">登録団体さんは、ログインすると確認なしで譲渡会を公開できます。<br>アカウントは他のサイト（RescuCat・RescueOps・にゃんボックス・にゃんスタグラム）と共通です。</p>
+
+  <div id="loginBox" class="card">
+    <label>メールアドレス</label>
+    <input id="email" type="email" autocomplete="username">
+    <label>パスワード</label>
+    <input id="password" type="password" autocomplete="current-password">
+    <button id="loginBtn">ログイン</button>
+  </div>
+
+  <div id="mainBox" class="hidden">
+    <p class="sub" id="orgName"></p>
+    <div class="card">
+      <h2 style="margin-top:0">譲渡会を追加</h2>
+      <label>動物の種類</label>
+      <select id="fAnimal">
+        <option value="cat">🐱 ねこ</option>
+        <option value="dog">🐶 いぬ</option>
+        <option value="both">ねこ・いぬ両方</option>
+        <option value="other">その他</option>
+      </select>
+      <label>譲渡会の名前</label>
+      <input id="fTitle" placeholder="例：保護猫譲渡会（空欄でもOK）">
+      <div class="row2">
+        <div><label>日付 *</label><input id="fDate" type="date"></div>
+        <div><label>都道府県 *</label><select id="fPref"></select></div>
+      </div>
+      <div class="row2">
+        <div><label>開始時間</label><input id="fStart" type="time"></div>
+        <div><label>終了時間</label><input id="fEnd" type="time"></div>
+      </div>
+      <label>市区町村</label>
+      <input id="fCity">
+      <label>会場</label>
+      <input id="fVenue">
+      <label>Instagram投稿のリンク</label>
+      <input id="fIg" placeholder="https://www.instagram.com/p/...">
+      <label>ひとこと（任意）</label>
+      <textarea id="fNote" rows="2"></textarea>
+      <button id="addBtn">公開する</button>
+    </div>
+
+    <h2>うちの譲渡会</h2>
+    <div id="myList"></div>
+  </div>
+</div>
+
+<script>
+const SUPABASE_URL = 'https://fknneasutspaonhvmsae.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_bXjpXwx8EY2PBn3E6FqT8A_3s18sjFJ';
+const PREFS = ['北海道','青森県','岩手県','宮城県','秋田県','山形県','福島県','茨城県','栃木県','群馬県','埼玉県','千葉県','東京都','神奈川県','新潟県','富山県','石川県','福井県','山梨県','長野県','岐阜県','静岡県','愛知県','三重県','滋賀県','京都府','大阪府','兵庫県','奈良県','和歌山県','鳥取県','島根県','岡山県','広島県','山口県','徳島県','香川県','愛媛県','高知県','福岡県','佐賀県','長崎県','熊本県','大分県','宮崎県','鹿児島県','沖縄県'];
+let token = sessionStorage.getItem('joutokai_token') || '';
+let userId = sessionStorage.getItem('joutokai_user') || '';
+let org = null;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+PREFS.forEach(p => $('fPref').insertAdjacentHTML('beforeend', `<option>${p}</option>`));
+
+function headers() {
+  return { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
+}
+
+async function login() {
+  const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+    method: 'POST',
+    headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: $('email').value.trim(), password: $('password').value })
+  });
+  const data = await res.json();
+  if (!res.ok) { alert('ログインに失敗しました'); return; }
+  token = data.access_token;
+  userId = data.user.id;
+  sessionStorage.setItem('joutokai_token', token);
+  sessionStorage.setItem('joutokai_user', userId);
+  show();
+}
+
+async function show() {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/organizations?select=id,name&owner_user_id=eq.${userId}`, { headers: headers() });
+  const rows = res.ok ? await res.json() : [];
+  if (!rows.length) {
+    alert('団体登録が見つかりませんでした。先にRescueOpsで団体登録をお願いします');
+    return;
+  }
+  org = rows[0];
+  $('orgName').textContent = `${org.name} さん`;
+  $('loginBox').classList.add('hidden');
+  $('mainBox').classList.remove('hidden');
+  loadMine();
+}
+
+async function loadMine() {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/events?select=*&organization_id=eq.${org.id}&order=event_date.asc`, { headers: headers() });
+  const rows = res.ok ? await res.json() : [];
+  $('myList').innerHTML = rows.length ? rows.map(e => `<div class="card">
+    <b>${esc(e.title)}</b> <span class="status">${esc(e.status)}</span><br>
+    📅 ${esc(e.event_date)} ${e.start_time ? esc(e.start_time.slice(0,5)) : ''}<br>
+    📍 ${esc([e.prefecture, e.city, e.venue].filter(Boolean).join(' '))}
+  </div>`).join('') : '<div class="empty">まだありません</div>';
+}
+
+$('addBtn').onclick = async () => {
+  if (!$('fDate').value) { alert('日付を入れてください'); return; }
+  $('addBtn').disabled = true;
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/events`, {
+    method: 'POST',
+    headers: { ...headers(), Prefer: 'return=minimal' },
+    body: JSON.stringify({
+      organization_id: org.id,
+      org_name: org.name,
+      animal_type: $('fAnimal').value,
+      title: $('fTitle').value.trim() || '譲渡会',
+      event_date: $('fDate').value,
+      start_time: $('fStart').value || null,
+      end_time: $('fEnd').value || null,
+      prefecture: $('fPref').value,
+      city: $('fCity').value.trim() || null,
+      venue: $('fVenue').value.trim() || null,
+      ig_url: $('fIg').value.trim() || null,
+      note: $('fNote').value.trim() || null,
+      source: 'form',
+      status: 'approved'
+    })
+  });
+  $('addBtn').disabled = false;
+  if (res.ok) { alert('公開しました🐾'); loadMine(); }
+  else alert('失敗しました。時間をおいてお試しください');
+};
+
+$('loginBtn').onclick = login;
+if (token && userId) show();
+</script>
+</body>
+</html>

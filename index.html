@@ -30,6 +30,9 @@
   .tag { font-size: 11px; border-radius: 999px; padding: 3px 9px; background: #fdeef2; color: #d45d7e; }
   .tag.dog { background: #e8f3e8; color: #4a8a4a; }
   .tag.reg { background: #fff3e6; color: #e8734a; }
+  .cats { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+  .cats a { display: block; }
+  .cats img { width: 52px; height: 52px; object-fit: cover; border-radius: 10px; }
   .links { margin-top: 10px; font-size: 12px; }
   .links a { color: #d45d7e; text-decoration: none; font-weight: bold; margin-right: 12px; }
   .empty { text-align: center; color: #b8a695; padding: 40px 0; font-size: 14px; line-height: 1.8; }
@@ -199,7 +202,8 @@ function cardHtml(e) {
       <div class="title">${esc(e.title)}</div>
       <div class="meta">${time}${venue}${e.note ? `<br>${esc(e.note)}` : ''}</div>
       <div class="tags">${animalTag(e)}${e.organization_id ? '<span class="tag reg">登録団体</span>' : ''}</div>
-      <div class="links">${e.ig_url ? `<a href="${esc(e.ig_url)}" target="_blank" rel="noopener">Instagramの投稿を見る →</a>` : ''}</div>
+      ${e.organization_id ? `<div class="cats" data-org="${e.organization_id}"></div>` : ''}
+      <div class="links">${e.organization_id ? `<a href="https://nyanstagram.pages.dev/?org=${e.organization_id}" target="_blank" rel="noopener">参加する子たちを見る →</a>` : ''}${e.ig_url ? `<a href="${esc(e.ig_url)}" target="_blank" rel="noopener">Instagramの投稿を見る →</a>` : ''}</div>
     </div>
   </div>`;
 }
@@ -261,10 +265,24 @@ function renderCal() {
   });
 }
 
+async function enrichCats() {
+  const orgIds = [...new Set(filtered().filter(e => e.organization_id).map(e => e.organization_id))];
+  for (const orgId of orgIds) {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/cats?select=id,name,image_url&organization_id=eq.${orgId}&is_public=eq.true&image_url=not.is.null&limit=6`, {
+      headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
+    });
+    if (!res.ok) continue;
+    const cats = await res.json();
+    document.querySelectorAll(`.cats[data-org="${orgId}"]`).forEach(box => {
+      box.innerHTML = cats.map(c => `<a href="https://rescue-cat-app.pages.dev/?cat=${c.id}" target="_blank" rel="noopener" title="${esc(c.name)}"><img src="${esc(c.image_url)}" alt="${esc(c.name)}" loading="lazy"></a>`).join('');
+    });
+  }
+}
+
 function render() {
   $('listView').classList.toggle('hidden', viewMode !== 'list');
   $('calView').classList.toggle('hidden', viewMode !== 'cal');
-  if (viewMode === 'list') { renderList(); $('dayDetail').innerHTML = ''; }
+  if (viewMode === 'list') { renderList(); $('dayDetail').innerHTML = ''; enrichCats(); }
   else renderCal();
 }
 

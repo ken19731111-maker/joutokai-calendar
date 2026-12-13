@@ -29,11 +29,8 @@
   <p class="sub">登録団体さんは、ログインすると確認なしで譲渡会を公開できます。<br>アカウントは他のサイト（RescuCat・RescueOps・にゃんボックス・にゃんスタグラム）と共通です。</p>
 
   <div id="loginBox" class="card">
-    <label>メールアドレス</label>
-    <input id="email" type="email" autocomplete="username">
-    <label>パスワード</label>
-    <input id="password" type="password" autocomplete="current-password">
-    <button id="loginBtn">ログイン</button>
+    <p class="sub">ログインが共通ページになりました。パスワードは今まで通りです。</p>
+    <button id="loginBtn">RescueCatでログイン</button>
   </div>
 
   <div id="mainBox" class="hidden">
@@ -104,6 +101,11 @@ const PREFS = ['北海道','青森県','岩手県','宮城県','秋田県','山�
 let token = sessionStorage.getItem('joutokai_token') || '';
 let userId = sessionStorage.getItem('joutokai_user') || '';
 let org = null;
+(function(){ const h=new URLSearchParams(location.hash.slice(1)); const at=h.get('access_token');
+  if(at){ token=at; sessionStorage.setItem('joutokai_token',token);
+    fetch(SUPABASE_URL+'/auth/v1/user',{headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+token}})
+      .then(r=>r.json()).then(u=>{ if(u&&u.id){userId=u.id;sessionStorage.setItem('joutokai_user',userId);history.replaceState(null,'',location.pathname);show();} });
+  } })();
 let myEvents = [];
 let editingId = null;
 const $ = id => document.getElementById(id);
@@ -232,7 +234,7 @@ $('saveEditBtn').onclick = async () => {
   else alert('保存に失敗しました');
 };
 
-$('loginBtn').onclick = login;
+$('loginBtn').onclick = () => { location.href = 'https://nyanstagram.pages.dev/login.html?back=' + encodeURIComponent(location.href); };
 if (token && userId) show();
 </script>
 </body>

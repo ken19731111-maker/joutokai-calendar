@@ -237,7 +237,7 @@ function renderCal() {
   const y = calCursor.getFullYear(), m = calCursor.getMonth();
   const first = new Date(y, m, 1);
   const start = new Date(y, m, 1 - first.getDay());
-  const todayStr = new Date().toISOString().slice(0,10);
+  const _t=new Date(); const todayStr = _t.getFullYear()+'-'+String(_t.getMonth()+1).padStart(2,'0')+'-'+String(_t.getDate()).padStart(2,'0');
   const byDate = {};
   filtered().forEach(e => { (byDate[e.event_date] ??= []).push(e); });
   let html = `<div class="cal-head"><button id="calPrev">‹</button><b>${y}年${m+1}月</b><button id="calNext">›</button></div><table class="cal"><tr>${WDAY.map(w=>`<th>${w}</th>`).join('')}</tr>`;
@@ -245,7 +245,7 @@ function renderCal() {
     html += '<tr>';
     for (let dow = 0; dow < 7; dow++) {
       const d = new Date(start); d.setDate(start.getDate() + week*7 + dow);
-      const ds = d.toISOString().slice(0,10);
+      const ds = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
       const evs = byDate[ds] || [];
       html += `<td class="${d.getMonth()!==m?'other':''} ${ds===todayStr?'today':''} ${dow===0?'sun':dow===6?'sat':''}" data-date="${ds}">
         <div class="num">${d.getDate()}</div>

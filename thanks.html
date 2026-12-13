@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>サンクス｜譲渡会カレンダー</title>
-<meta name="description" content="譲渡会レポート・物資のお礼・卒業報告。団体さんのInstagram投稿を集めたサンクスページ。">
+<meta name="description" content="譲渡会レポート・卒業報告。団体さんのInstagram投稿を集めたサンクスページ。">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", sans-serif; background: #fdf8f2; color: #4a3f35; }
@@ -39,16 +39,19 @@
 <body>
 <header>
   <h1>💐 サンクス</h1>
-  <p>譲渡会レポート・物資のお礼・卒業報告<br>団体さんの「ありがとう」を集めました</p>
+  <p>譲渡会レポート・卒業報告<br>団体さんの「ありがとう」を集めました</p>
 </header>
 
 <div class="wrap">
   <a class="back" href="/">← 譲渡会カレンダーに戻る</a>
 
+  <div style="display:flex;gap:8px;margin-bottom:14px">
+    <a href="/org.html" style="flex:1;text-align:center;background:linear-gradient(135deg,#ffb26b,#ff8fab);color:#fff;font-weight:bold;border-radius:999px;padding:12px 8px;text-decoration:none;font-size:14px">登録団体さんはこちら</a>
+    <button id="openFormTop" style="flex:1;background:#fff;border:2px solid #f2c9a4;color:#a06a3b;font-weight:bold;border-radius:999px;padding:12px 8px;font-size:14px;cursor:pointer">未登録団体さんはこちら</button>
+  </div>
   <div class="filters">
     <button class="chip cat active" data-v="all">すべて</button>
     <button class="chip cat" data-v="event_report">譲渡会レポート</button>
-    <button class="chip cat" data-v="supplies_thanks">物資のお礼</button>
     <button class="chip cat" data-v="graduation">卒業報告</button>
   </div>
 
@@ -68,7 +71,6 @@
     <label>種類 *</label>
     <select id="fCat">
       <option value="event_report">譲渡会レポート</option>
-      <option value="supplies_thanks">物資のお礼</option>
       <option value="graduation">卒業報告</option>
       <option value="other">その他</option>
     </select>
@@ -131,6 +133,7 @@ document.querySelectorAll('.chip.cat').forEach(btn => {
   };
 });
 
+$('openFormTop').onclick = () => { $('formCard').classList.remove('hidden'); $('formCard').scrollIntoView({ behavior: 'smooth' }); };
 $('openForm').onclick = () => {
   $('formCard').classList.remove('hidden');
   $('formCard').scrollIntoView({ behavior: 'smooth' });

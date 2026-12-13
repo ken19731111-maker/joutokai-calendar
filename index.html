@@ -80,11 +80,7 @@
 </div>
 
 <div class="wrap">
-  <div style="display:flex;gap:8px;margin:10px 0 4px">
-    <a href="/org.html" style="flex:1;text-align:center;background:linear-gradient(135deg,#ffb26b,#ff8fab);color:#fff;font-weight:bold;border-radius:999px;padding:12px 8px;text-decoration:none;font-size:14px">登録団体さんはこちら</a>
-    <button id="openFormTop" style="flex:1;background:#fff;border:2px solid #f2c9a4;color:#a06a3b;font-weight:bold;border-radius:999px;padding:12px 8px;font-size:14px;cursor:pointer">未登録団体さんはこちら</button>
-  </div>
-  <div id="listView"><div class="empty">読み込み中…</div></div>
+    <div id="listView"><div class="empty">読み込み中…</div></div>
   <div id="calView" class="hidden"></div>
   <div id="dayDetail"></div>
 
@@ -92,7 +88,10 @@
     <p><b>譲渡会を開催する団体さんへ</b><br>
     登録なしでも譲渡会を載せられます。<br>
     団体登録すると、猫・犬たちの写真付きで紹介され、<br>毎日19時のInstagram紹介の対象になります。</p>
-    <button class="btn" id="openForm">譲渡会を載せる</button>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <a href="/org.html" style="flex:1;text-align:center;background:linear-gradient(135deg,#ffb26b,#ff8fab);color:#fff;font-weight:bold;border-radius:999px;padding:12px 8px;text-decoration:none;font-size:14px">登録団体さんはこちら</a>
+      <button id="openForm" style="flex:1;background:#fff;border:2px solid #f2c9a4;color:#a06a3b;font-weight:bold;border-radius:999px;padding:12px 8px;font-size:14px;cursor:pointer">未登録団体さんはこちら</button>
+    </div>
   </div>
 
   <div class="form-card hidden" id="formCard">
@@ -308,7 +307,6 @@ $('viewToggle').onclick = () => {
   render();
 };
 
-$('openFormTop').onclick = () => { $('formCard').classList.remove('hidden'); $('formCard').scrollIntoView({ behavior: 'smooth' }); };
 $('openForm').onclick = () => {
   $('formCard').classList.remove('hidden');
   $('formCard').scrollIntoView({ behavior: 'smooth' });

@@ -61,7 +61,10 @@
     <p><b>団体さんへ</b><br>
     Instagramの投稿リンクを貼るだけで、こちらにも載せられます。<br>
     こちらも利用すると、より信頼度も関心度も上がります。</p>
-    <button class="btn" id="openForm">サンクスを載せる</button>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <a href="/org.html" style="flex:1;text-align:center;background:linear-gradient(135deg,#ffb26b,#ff8fab);color:#fff;font-weight:bold;border-radius:999px;padding:12px 8px;text-decoration:none;font-size:14px">登録団体さんはこちら</a>
+      <button id="openForm" style="flex:1;background:#fff;border:2px solid #f2c9a4;color:#a06a3b;font-weight:bold;border-radius:999px;padding:12px 8px;font-size:14px;cursor:pointer">未登録団体さんはこちら</button>
+    </div>
   </div>
 
   <div class="form-card hidden" id="formCard">
@@ -133,7 +136,6 @@ document.querySelectorAll('.chip.cat').forEach(btn => {
   };
 });
 
-$('openFormTop').onclick = () => { $('formCard').classList.remove('hidden'); $('formCard').scrollIntoView({ behavior: 'smooth' }); };
 $('openForm').onclick = () => {
   $('formCard').classList.remove('hidden');
   $('formCard').scrollIntoView({ behavior: 'smooth' });

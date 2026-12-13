@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>サンクス｜譲渡会カレンダー</title>
+<meta name="description" content="譲渡会レポート・物資のお礼・卒業報告。団体さんのInstagram投稿を集めたサンクスページ。">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", sans-serif; background: #fdf8f2; color: #4a3f35; }
+  header { background: linear-gradient(135deg, #ffb26b, #ff8fab); color: #fff; padding: 26px 16px 20px; text-align: center; }
+  header h1 { font-size: 24px; }
+  header p { font-size: 13px; margin-top: 6px; opacity: .95; line-height: 1.7; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 16px 16px 40px; }
+  .back { display: inline-block; margin-bottom: 12px; color: #d45d7e; font-weight: bold; text-decoration: none; font-size: 14px; }
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 16px; }
+  .chip { border: 2px solid #f2c9a4; background: #fff; color: #a06a3b; border-radius: 999px; padding: 6px 14px; font-size: 13px; font-weight: bold; cursor: pointer; }
+  .chip.active { background: #ff8fab; border-color: #ff8fab; color: #fff; }
+  .card { background: #fff; border-radius: 16px; padding: 14px; margin-bottom: 12px; box-shadow: 0 2px 10px rgba(200,150,100,.15); }
+  .org { font-size: 13px; color: #a06a3b; font-weight: bold; }
+  .note { font-size: 14px; margin-top: 6px; line-height: 1.7; }
+  .tags { margin-top: 8px; display: flex; gap: 6px; }
+  .tag { font-size: 11px; border-radius: 999px; padding: 3px 9px; background: #fdeef2; color: #d45d7e; }
+  .tag.reg { background: #fff3e6; color: #e8734a; }
+  .links { margin-top: 10px; font-size: 13px; }
+  .links a { color: #d45d7e; text-decoration: none; font-weight: bold; }
+  .empty { text-align: center; color: #b8a695; padding: 36px 0; font-size: 14px; line-height: 1.8; }
+  .cta-inner { background: #fff; border: 2px dashed #f2c9a4; border-radius: 16px; padding: 18px; text-align: center; margin-top: 24px; }
+  .cta-inner p { font-size: 13px; line-height: 1.8; }
+  .btn { display: inline-block; margin-top: 12px; background: linear-gradient(135deg, #ffb26b, #ff8fab); color: #fff; font-weight: bold; border-radius: 999px; padding: 12px 28px; font-size: 15px; border: none; cursor: pointer; width: 100%; }
+  .form-card { background: #fff; border-radius: 16px; padding: 20px; box-shadow: 0 2px 10px rgba(200,150,100,.15); margin-top: 16px; }
+  .form-card label { display: block; font-size: 13px; font-weight: bold; color: #a06a3b; margin: 14px 0 5px; }
+  .form-card input, .form-card select, .form-card textarea { width: 100%; border: 2px solid #f2e2d2; border-radius: 10px; padding: 11px; font-size: 16px; font-family: inherit; background: #fffdf9; }
+  .hidden { display: none; }
+  footer { text-align: center; font-size: 11px; color: #b8a695; padding-bottom: 30px; }
+  footer a { color: #d45d7e; font-weight: bold; text-decoration: none; margin: 0 8px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>💐 サンクス</h1>
+  <p>譲渡会レポート・物資のお礼・卒業報告<br>団体さんの「ありがとう」を集めました</p>
+</header>
+
+<div class="wrap">
+  <a class="back" href="/">← 譲渡会カレンダーに戻る</a>
+
+  <div class="filters">
+    <button class="chip cat active" data-v="all">すべて</button>
+    <button class="chip cat" data-v="event_report">譲渡会レポート</button>
+    <button class="chip cat" data-v="supplies_thanks">物資のお礼</button>
+    <button class="chip cat" data-v="graduation">卒業報告</button>
+  </div>
+
+  <div id="list"><div class="empty">読み込み中…</div></div>
+
+  <div class="cta-inner" id="ctaBox">
+    <p><b>団体さんへ</b><br>
+    Instagramの投稿リンクを貼るだけで、こちらにも載せられます。<br>
+    こちらも利用すると、より信頼度も関心度も上がります。</p>
+    <button class="btn" id="openForm">サンクスを載せる</button>
+  </div>
+
+  <div class="form-card hidden" id="formCard">
+    <h2 style="color:#a06a3b;font-size:16px">サンクスを載せる</h2>
+    <label>団体名 *</label>
+    <input id="fOrg" placeholder="例：○○保護猫の会">
+    <label>種類 *</label>
+    <select id="fCat">
+      <option value="event_report">譲渡会レポート</option>
+      <option value="supplies_thanks">物資のお礼</option>
+      <option value="graduation">卒業報告</option>
+      <option value="other">その他</option>
+    </select>
+    <label>Instagram投稿のリンク *</label>
+    <input id="fIg" placeholder="https://www.instagram.com/p/...">
+    <label>ひとこと（任意）</label>
+    <textarea id="fNote" rows="2" placeholder="例：3匹に里親が決まりました"></textarea>
+    <button class="btn" id="submitBtn">送信する</button>
+    <p style="font-size:12px;color:#b8a695;line-height:1.7;margin-top:12px">
+      ※ なりすまし防止のため、Instagram投稿を確認してから公開します（通常1日以内）。<br>
+      ※ 団体登録すると、確認なしでそのまま公開されます。</p>
+  </div>
+
+  <div class="form-card hidden" id="thanksCard">
+    <h2 style="color:#a06a3b;font-size:16px">ありがとうございます💐</h2>
+    <p style="font-size:14px;line-height:1.8;margin-top:8px">お預かりしました。Instagram投稿を確認してから公開します。</p>
+  </div>
+</div>
+
+<footer>
+  <a href="/">譲渡会カレンダー</a>
+  <a href="/org.html">団体ページ</a>
+  <a href="/legal.html">利用規約・プライバシー</a>
+  <div style="margin-top:10px">保護ねこ・保護いぬ支援 RescuCat 運営事務局</div>
+</footer>
+
+<script>
+const SUPABASE_URL = 'https://fknneasutspaonhvmsae.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_bXjpXwx8EY2PBn3E6FqT8A_3s18sjFJ';
+const CAT_LABEL = { event_report: '譲渡会レポート', supplies_thanks: '物資のお礼', graduation: '卒業報告', other: 'その他' };
+let posts = [];
+let catFilter = 'all';
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+async function load() {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/thanks_posts?select=*&status=eq.approved&order=created_at.desc&limit=100`, {
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
+  });
+  posts = res.ok ? await res.json() : [];
+  render();
+}
+
+function render() {
+  const list = posts.filter(p => catFilter === 'all' || p.category === catFilter);
+  $('list').innerHTML = list.length ? list.map(p => `<div class="card">
+    <div class="org">${esc(p.org_name)}</div>
+    ${p.note ? `<div class="note">${esc(p.note)}</div>` : ''}
+    <div class="tags"><span class="tag">${CAT_LABEL[p.category] || ''}</span>${p.organization_id ? '<span class="tag reg">登録団体</span>' : ''}</div>
+    <div class="links"><a href="${esc(p.ig_url)}" target="_blank" rel="noopener">Instagramの投稿を見る →</a></div>
+  </div>`).join('') : '<div class="empty">まだ載っていません。<br>最初のサンクス、お待ちしています💐</div>';
+}
+
+document.querySelectorAll('.chip.cat').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.chip.cat').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    catFilter = btn.dataset.v;
+    render();
+  };
+});
+
+$('openForm').onclick = () => {
+  $('formCard').classList.remove('hidden');
+  $('formCard').scrollIntoView({ behavior: 'smooth' });
+};
+
+$('submitBtn').onclick = async () => {
+  const org = $('fOrg').value.trim();
+  const ig = $('fIg').value.trim();
+  if (!org || !ig) { alert('団体名とInstagram投稿のリンクは必須です'); return; }
+  if (!/^https:\/\/(www\.)?instagram\.com\//.test(ig)) { alert('Instagram投稿のリンクを入れてください'); return; }
+  $('submitBtn').disabled = true;
+  $('submitBtn').textContent = '送信中…';
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/thanks_posts`, {
+    method: 'POST',
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+    body: JSON.stringify({
+      org_name: org,
+      category: $('fCat').value,
+      ig_url: ig,
+      note: $('fNote').value.trim() || null,
+      source: 'form',
+      status: 'pending'
+    })
+  });
+  if (res.ok) {
+    $('formCard').classList.add('hidden');
+    $('ctaBox').classList.add('hidden');
+    $('thanksCard').classList.remove('hidden');
+    $('thanksCard').scrollIntoView({ behavior: 'smooth' });
+  } else {
+    alert('送信に失敗しました。時間をおいてもう一度お試しください');
+    $('submitBtn').disabled = false;
+    $('submitBtn').textContent = '送信する';
+  }
+};
+
+load();
+</script>
+</body>
+</html>

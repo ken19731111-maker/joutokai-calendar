@@ -37,6 +37,8 @@
   <div id="mainBox" class="hidden">
     <h2>確認待ち</h2>
     <div id="pendingList"><div class="empty">読み込み中…</div></div>
+    <h2>サンクス確認待ち</h2>
+    <div id="thanksPending"></div>
     <h2>公開中</h2>
     <div id="approvedList"></div>
   </div>
@@ -78,6 +80,7 @@ async function load() {
   document.querySelectorAll('[data-act]').forEach(btn => {
     btn.onclick = () => update(btn.dataset.id, btn.dataset.act);
   });
+  loadThanks();
 }
 
 function card(e) {
@@ -103,6 +106,31 @@ async function update(id, status) {
   });
   if (res.ok) load();
   else alert('更新に失敗しました');
+}
+
+async function loadThanks() {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/thanks_posts?select=*&status=eq.pending&order=created_at.desc`, { headers: headers() });
+  const rows = res.ok ? await res.json() : [];
+  const CAT = { event_report: '譲渡会レポート', supplies_thanks: '物資のお礼', graduation: '卒業報告', other: 'その他' };
+  $('thanksPending').innerHTML = rows.length ? rows.map(e => `<div class="card">
+    <b>${esc(e.org_name)}</b> <span class="status">${CAT[e.category] || ''}</span><br>
+    ${e.note ? esc(e.note) + '<br>' : ''}
+    <a href="${esc(e.ig_url)}" target="_blank" rel="noopener">${esc(e.ig_url)}</a>
+    <div class="btns">
+      <button class="approve" data-tact="approved" data-id="${e.id}">公開する</button>
+      <button class="reject" data-tact="rejected" data-id="${e.id}">却下</button>
+    </div>
+  </div>`).join('') : '<div class="empty">確認待ちはありません</div>';
+  document.querySelectorAll('[data-tact]').forEach(btn => {
+    btn.onclick = async () => {
+      const r = await fetch(`${SUPABASE_URL}/rest/v1/thanks_posts?id=eq.${btn.dataset.id}`, {
+        method: 'PATCH',
+        headers: { ...headers(), Prefer: 'return=minimal' },
+        body: JSON.stringify({ status: btn.dataset.tact })
+      });
+      if (r.ok) loadThanks(); else alert('更新に失敗しました');
+    };
+  });
 }
 
 function show() {

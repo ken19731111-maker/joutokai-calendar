@@ -128,18 +128,18 @@
     <input id="fCity" placeholder="例：横瀬町">
     <label>会場</label>
     <input id="fVenue" placeholder="例：○○会館">
-    <label>Instagram投稿のリンク *</label>
-    <input id="fIg" placeholder="https://www.instagram.com/p/...">
+    <label>Instagram・Threads投稿のリンク *</label>
+    <input id="fIg" placeholder="https://www.instagram.com/p/... または https://www.threads.com/@.../post/...">
     <label>ひとこと（任意）</label>
     <textarea id="fNote" rows="2" placeholder="例：予約不要、駐車場あり"></textarea>
     <button class="btn" id="submitBtn" style="width:100%">送信する</button>
-    <p class="note">※ なりすまし防止のため、Instagram投稿のリンクを確認してから公開します（通常1日以内）。<br>
+    <p class="note">※ なりすまし防止のため、Instagram・Threads投稿のリンクを確認してから公開します（ThreadsのURLでも大丈夫です。通常1日以内）。<br>
     ※ 団体登録すると、投稿のたびの確認が不要になり、猫・犬たちの写真付きで紹介されます。</p>
   </div>
 
   <div class="form-card hidden" id="thanksCard">
     <h2 style="margin-top:0">ありがとうございます🐾</h2>
-    <p style="font-size:14px;line-height:1.8">譲渡会の情報をお預かりしました。Instagram投稿を確認してから公開します。</p>
+    <p style="font-size:14px;line-height:1.8">譲渡会の情報をお預かりしました。Instagram・Threads投稿を確認してから公開します。</p>
     <p style="font-size:14px;line-height:1.8;margin-top:12px"><b>団体登録すると、もっと便利に。</b><br>
     ・登録した猫たちはInstagramでも紹介されます<br>
     ・物資募集（にゃんボックス）や里親募集も載せられます<br>
@@ -225,7 +225,7 @@ function cardHtml(e) {
       <div class="meta">${time}${venue}${e.note ? `<br>${esc(e.note)}` : ''}</div>
       <div class="tags">${animalTag(e)}${e.organization_id ? '<span class="tag reg">登録団体</span>' : ''}</div>
       ${e.organization_id ? `<div class="cats" data-org="${e.organization_id}"></div>` : ''}
-      <div class="links">${e.organization_id ? `<a href="https://nyanstagram.pages.dev/?org=${e.organization_id}" target="_blank" rel="noopener">参加する子たちを見る →</a>` : ''}${e.ig_url ? `<a href="${esc(e.ig_url)}" target="_blank" rel="noopener">Instagramの投稿を見る →</a>` : ''}</div>
+      <div class="links">${e.organization_id ? `<a href="https://nyanstagram.pages.dev/?org=${e.organization_id}" target="_blank" rel="noopener">参加する子たちを見る →</a>` : ''}${e.ig_url ? `<a href="${esc(e.ig_url)}" target="_blank" rel="noopener">投稿を見る →</a>` : ''}</div>
     </div>
   </div>`;
 }
@@ -333,8 +333,8 @@ $('submitBtn').onclick = async () => {
   const org = $('fOrg').value.trim();
   const date = $('fDate').value;
   const ig = $('fIg').value.trim();
-  if (!org || !date || !ig) { alert('団体名・日付・Instagram投稿のリンクは必須です'); return; }
-  if (!/^https:\/\/(www\.)?instagram\.com\//.test(ig)) { alert('Instagram投稿のリンクを入れてください'); return; }
+  if (!org || !date || !ig) { alert('団体名・日付・Instagram・Threads投稿のリンクは必須です'); return; }
+  if (!/^https:\/\/(www\.)?(instagram\.com|threads\.(com|net))\//.test(ig)) { alert('InstagramまたはThreadsの投稿リンクを入れてください'); return; }
   $('submitBtn').disabled = true;
   $('submitBtn').textContent = '送信中…';
   const res = await fetch(`${SUPABASE_URL}/rest/v1/events`, {
@@ -397,14 +397,14 @@ load();
 var FAQ=[
 ["譲渡会カレンダーって何？","保護ねこ・保護いぬの譲渡会の日程を集めたページです。登録団体・未登録団体どちらの譲渡会も載せられます。見るだけなら登録は不要です。"],
 ["近くの譲渡会を探したい","上のボタンで「ねこ／いぬ」を選び、都道府県を選ぶと絞り込めます。「📅 カレンダー」ボタンで月表示にも切り替えられます。"],
-["譲渡会に行きたい。予約は必要？","予約や参加条件は団体ごとに違います。各譲渡会の「Instagramの投稿を見る」から、元の投稿で確認してください。分からないときは、開催団体へ直接お問い合わせください。"],
+["譲渡会に行きたい。予約は必要？","予約や参加条件は団体ごとに違います。各譲渡会の「投稿を見る」から、元の投稿で確認してください。分からないときは、開催団体へ直接お問い合わせください。"],
 ["犬の譲渡会も載っている？","はい、保護いぬの譲渡会も載せられます。上の「🐶 いぬ」ボタンで絞り込めます。"],
-["譲渡会を載せたい（団体登録していない）","ページ下の「譲渡会を載せる」から「未登録団体さんはこちら」を押してください。団体名・日付・都道府県・Instagram投稿のリンクが必須です。なりすまし防止のため、Instagram投稿を確認してから公開します（通常1日以内）。"],
-["Instagramをやっていないと載せられない？","未登録団体の申し込みでは、確認のためInstagram投稿のリンクが必要です。Instagramがない場合は、下の連絡先から運営へご相談ください。"],
+["譲渡会を載せたい（団体登録していない）","ページ下の「譲渡会を載せる」から「未登録団体さんはこちら」を押してください。団体名・日付・都道府県・Instagram・Threads投稿のリンクが必須です（ThreadsのURLでも大丈夫です）。なりすまし防止のため、投稿を確認してから公開します（通常1日以内）。"],
+["Instagramをやっていないと載せられない？","Threadsの投稿URLでも大丈夫です。未登録団体の申し込みでは、確認のためInstagramまたはThreadsの投稿リンクが必要です。どちらもない場合は、下の連絡先から運営へご相談ください。"],
 ["団体登録すると何が違うの？","掲載のたびの確認が不要になり、そのまま公開されます。登録した猫・犬たちの写真付きで紹介され、同じ日・同じ会場では登録団体が先に並びます。Instagramでも紹介します。"],
 ["登録団体はどこから掲載するの？","ページ下の「登録団体さんはこちら」か、フッターの「団体ページ（ログイン）」からどうぞ。ログインは5サイト共通です。<br><a href='/org.html'>団体ページへ</a>"],
 ["掲載した譲渡会を直したい・消したい","登録団体は団体ページから編集・削除できます。未登録で申し込んだ場合は、下の連絡先から運営へ、団体名と日付を添えてご連絡ください。"],
-["中止・延期になったら？","登録団体は団体ページから内容を直すか削除してください。未登録の場合は運営へご連絡ください。来場予定の方へのお知らせは、元のInstagram投稿でもお願いします。"],
+["中止・延期になったら？","登録団体は団体ページから内容を直すか削除してください。未登録の場合は運営へご連絡ください。来場予定の方へのお知らせは、元のInstagram・Threads投稿でもお願いします。"],
 ["「サンクス」って何？","譲渡会のレポートや、卒業（正式譲渡）の報告を載せるページです。上の「💐 サンクス」ボタンから見られます。"],
 ["LINEからも掲載できる？","登録団体は、LINE公式「管理人」から譲渡会やサンクスの登録もできます（内容を確認してから実行します）。編集・削除はサイト側でどうぞ。まずLINE連携が済んでいるかご確認ください。"],
 ["ログイン・パスワードで困っている","ログインは5サイト共通のページです。パスワードを忘れたら、共通ログインページの再設定からどうぞ。変更すると全サイトで変わります。<br><a href='https://nyanstagram.pages.dev/login.html'>共通ログインページへ</a>"],

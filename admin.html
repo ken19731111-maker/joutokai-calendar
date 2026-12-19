@@ -36,6 +36,7 @@
   </div>
 
   <div id="mainBox" class="hidden">
+    <button id="logoutBtn" class="reject" style="float:right">ログアウト</button>
     <h2>確認待ち</h2>
     <div id="pendingList"><div class="empty">読み込み中…</div></div>
     <h2>サンクス確認待ち</h2>
@@ -72,7 +73,7 @@ async function login() {
 
 async function load() {
   const res = await fetch(`${SUPABASE_URL}/rest/v1/events?select=*&order=event_date.asc`, { headers: headers() });
-  if (!res.ok) { $('pendingList').innerHTML = '<div class="empty">読み込めませんでした。再ログインしてください</div>'; return; }
+  if (!res.ok) { logout(); return; }
   const rows = await res.json();
   const pending = rows.filter(r => r.status === 'pending');
   const approved = rows.filter(r => r.status === 'approved');
@@ -140,7 +141,15 @@ function show() {
   load();
 }
 
+function logout() {
+  token = '';
+  sessionStorage.removeItem('joutokai_token');
+  $('mainBox').classList.add('hidden');
+  $('loginBox').classList.remove('hidden');
+}
+
 $('loginBtn').onclick = login;
+$('logoutBtn').onclick = logout;
 if (token) show();
 </script>
 </body>

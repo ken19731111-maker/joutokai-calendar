@@ -187,8 +187,8 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 PREFS.forEach(p => {
-  $('prefFilter').insertAdjacentHTML('beforeend', `<option>${p}</option>`);
-  $('fPref').insertAdjacentHTML('beforeend', `<option>${p}</option>`);
+  $('prefFilter').insertAdjacentHTML('beforeend', `<option value="${p}">${p}</option>`);
+  $('fPref').insertAdjacentHTML('beforeend', `<option value="${p}">${p}</option>`);
 });
 
 async function load() {
@@ -339,7 +339,7 @@ document.querySelectorAll('.chip.animal').forEach(btn => {
     render();
   };
 });
-$('prefFilter').onchange = e => { prefFilter = e.target.value; render(); };
+['change','input'].forEach(ev => $('prefFilter').addEventListener(ev, e => { prefFilter = e.target.value; render(); }));
 document.querySelectorAll('.chip.period').forEach(btn => {
   btn.onclick = () => {
     document.querySelectorAll('.chip.period').forEach(b => b.classList.remove('active'));

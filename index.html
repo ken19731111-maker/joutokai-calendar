@@ -86,6 +86,9 @@
   <button class="chip animal" data-v="cat">🐱 ねこ</button>
   <button class="chip animal" data-v="dog">🐶 いぬ</button>
   <select class="chip" id="prefFilter"><option value="">全国</option></select>
+  <button class="chip period active" data-v="all">全期間</button>
+  <button class="chip period" data-v="weekend">今週末</button>
+  <button class="chip period" data-v="month">今月</button>
   <button class="chip" id="viewToggle">📅 カレンダー</button>
   <a class="chip" href="/thanks.html" style="text-decoration:none">💐 サンクス</a>
   <a class="chip" href="/guide.html" style="text-decoration:none">🔰 初めてガイド</a>
@@ -176,6 +179,7 @@ const WDAY = ['日','月','火','水','木','金','土'];
 let events = [];
 let animalFilter = 'all';
 let prefFilter = '';
+let periodFilter = 'all';
 let viewMode = 'list';
 let calCursor = new Date(); calCursor.setDate(1);
 
@@ -201,10 +205,27 @@ async function load() {
   render();
 }
 
+const dateStr = d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+
+function inPeriod(eventDate) {
+  if (periodFilter === 'all') return true;
+  const now = new Date(); now.setHours(0,0,0,0);
+  if (periodFilter === 'month') {
+    return eventDate.slice(0,7) === dateStr(now).slice(0,7);
+  }
+  // 今週末：直近の土曜〜日曜（土日なら今週末の残り）
+  const dow = now.getDay();
+  const sat = new Date(now);
+  sat.setDate(now.getDate() + (dow === 0 ? -1 : 6 - dow));
+  const sun = new Date(sat); sun.setDate(sat.getDate() + 1);
+  return eventDate >= dateStr(now) && eventDate >= dateStr(sat) && eventDate <= dateStr(sun);
+}
+
 function filtered() {
   return events.filter(e =>
     (animalFilter === 'all' || e.animal_type === animalFilter || e.animal_type === 'both') &&
-    (!prefFilter || e.prefecture === prefFilter));
+    (!prefFilter || e.prefecture === prefFilter) &&
+    inPeriod(e.event_date));
 }
 
 function animalTag(e) {
@@ -240,12 +261,10 @@ function renderList() {
     $('listView').innerHTML = '<div class="empty">この条件の譲渡会は、まだ載っていません。<br>開催する団体さんは、下から載せられます🐾</div>';
     return;
   }
-  const now = new Date();
-  const weekendEnd = new Date(now); weekendEnd.setDate(now.getDate() + (7 - now.getDay()));
   let html = '', section = '';
   for (const e of list) {
     const d = new Date(e.event_date + 'T00:00:00');
-    const s = d <= weekendEnd ? '今週' : (d.getMonth() === now.getMonth() ? '今月' : `${d.getMonth()+1}月`);
+    const s = `${d.getFullYear()}年${d.getMonth()+1}月`;
     if (s !== section) { section = s; html += `<h2>${s}</h2>`; }
     html += cardHtml(e);
   }
@@ -321,6 +340,14 @@ document.querySelectorAll('.chip.animal').forEach(btn => {
   };
 });
 $('prefFilter').onchange = e => { prefFilter = e.target.value; render(); };
+document.querySelectorAll('.chip.period').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.chip.period').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    periodFilter = btn.dataset.v;
+    render();
+  };
+});
 $('viewToggle').onclick = () => {
   viewMode = viewMode === 'list' ? 'cal' : 'list';
   $('viewToggle').textContent = viewMode === 'list' ? '📅 カレンダー' : '📋 リスト';
@@ -400,7 +427,7 @@ load();
 (function(){
 var FAQ=[
 ["譲渡会カレンダーって何？","保護ねこ・保護いぬの譲渡会の日程を集めたページです。登録団体・未登録団体どちらの譲渡会も載せられます。見るだけなら登録は不要です。"],
-["近くの譲渡会を探したい","上のボタンで「ねこ／いぬ」を選び、都道府県を選ぶと絞り込めます。「📅 カレンダー」ボタンで月表示にも切り替えられます。"],
+["近くの譲渡会を探したい","上のボタンで「ねこ／いぬ」を選び、都道府県を選ぶと絞り込めます。「今週末」「今月」ボタンで期間でも絞り込めます。「📅 カレンダー」ボタンで月表示にも切り替えられます。"],
 ["譲渡会に行きたい。予約は必要？","予約や参加条件は団体ごとに違います。各譲渡会の「投稿を見る」から、元の投稿で確認してください。分からないときは、開催団体へ直接お問い合わせください。"],
 ["犬の譲渡会も載っている？","はい、保護いぬの譲渡会も載せられます。上の「🐶 いぬ」ボタンで絞り込めます。"],
 ["譲渡会を載せたい（団体登録していない）","ページ下の「譲渡会を載せる」から「未登録団体さんはこちら」を押してください。団体名・日付・都道府県・Instagram・Threads投稿のリンクが必須です（ThreadsのURLでも大丈夫です）。なりすまし防止のため、投稿を確認してから公開します（通常1日以内）。"],

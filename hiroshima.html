@@ -341,7 +341,7 @@ document.querySelectorAll('.chip.animal').forEach(btn => {
     render();
   };
 });
-const AREA_PAGES = { '広島県': '/hiroshima.html' };
+const AREA_PAGES = { '広島県': '/hiroshima.html', '埼玉県': '/saitama.html' };
 function updateAreaLink() {
   const url = AREA_PAGES[prefFilter];
   $('areaLink').innerHTML = url && !Object.values(AREA_PAGES).some(u=>location.pathname.includes(u.replace('.html','')))

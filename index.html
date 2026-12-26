@@ -345,6 +345,7 @@ document.querySelectorAll('.chip.period').forEach(btn => {
     document.querySelectorAll('.chip.period').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     periodFilter = btn.dataset.v;
+    if (periodFilter !== 'all') { calCursor = new Date(); calCursor.setDate(1); }
     render();
   };
 });

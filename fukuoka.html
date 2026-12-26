@@ -94,6 +94,7 @@
   <a class="chip" href="/guide.html" style="text-decoration:none">🔰 初めてガイド</a>
 </div>
 
+<div id="areaLink" style="text-align:center;font-size:13px;padding:6px 16px 0"></div>
 <div class="wrap">
     <div id="listView"><div class="empty">読み込み中…</div></div>
   <div id="calView" class="hidden"></div>
@@ -340,7 +341,14 @@ document.querySelectorAll('.chip.animal').forEach(btn => {
     render();
   };
 });
-['change','input'].forEach(ev => $('prefFilter').addEventListener(ev, e => { prefFilter = e.target.value; render(); }));
+const AREA_PAGES = { '福岡県': '/fukuoka.html' };
+function updateAreaLink() {
+  const url = AREA_PAGES[prefFilter];
+  $('areaLink').innerHTML = url && !location.pathname.includes('fukuoka')
+    ? '<a href="' + url + '" style="color:#d45d7e;font-weight:bold">' + prefFilter + 'の譲渡会ページはこちら →</a>' : '';
+}
+['change','input'].forEach(ev => $('prefFilter').addEventListener(ev, e => { prefFilter = e.target.value; updateAreaLink(); render(); }));
+updateAreaLink();
 document.querySelectorAll('.chip.period').forEach(btn => {
   btn.onclick = () => {
     document.querySelectorAll('.chip.period').forEach(b => b.classList.remove('active'));

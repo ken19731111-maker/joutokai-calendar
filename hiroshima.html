@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>広島県の保護猫・保護犬 譲渡会カレンダー｜開催日程を無料検索</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📅</text></svg>">
+<meta name="description" content="広島県の保護猫・保護犬の譲渡会、里親募集イベントの開催日程を無料で探せるカレンダーです。週末に行ける近くの譲渡会チェックも、保護団体の開催情報掲載も無料。団体登録なしでも載せられます。">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", sans-serif; background: #fdf8f2; color: #4a3f35; }
+  header { background: linear-gradient(135deg, #ffb26b, #ff8fab); color: #fff; padding: 28px 16px 22px; text-align: center; }
+  header h1 { font-size: 26px; letter-spacing: .05em; }
+  header p { font-size: 13px; margin-top: 6px; opacity: .95; }
+  .filters { display: flex; gap: 8px; padding: 14px 16px 4px; flex-wrap: wrap; justify-content: center; align-items: center; }
+  .chip { border: 2px solid #f2c9a4; background: #fff; color: #a06a3b; border-radius: 999px; padding: 6px 14px; font-size: 13px; font-weight: bold; cursor: pointer; }
+  .chip.active { background: #ff8fab; border-color: #ff8fab; color: #fff; }
+  select.chip { appearance: none; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 10px 16px 40px; }
+  .wrap h2 { font-size: 15px; color: #a06a3b; margin: 20px 4px 10px; }
+  .card { background: #fff; border-radius: 16px; padding: 14px; margin-bottom: 12px; box-shadow: 0 2px 10px rgba(200,150,100,.15); display: flex; gap: 14px; }
+  .date { flex: 0 0 58px; text-align: center; background: #fff3e6; border-radius: 12px; padding: 8px 0; height: fit-content; }
+  .date .d { font-size: 22px; font-weight: bold; color: #e8734a; line-height: 1.1; }
+  .date .w { font-size: 12px; color: #a06a3b; }
+  .date .count { font-size: 10px; background: #ff8fab; color: #fff; border-radius: 999px; padding: 2px 6px; display: inline-block; margin-top: 4px; }
+  .body { flex: 1; min-width: 0; }
+  .org { font-size: 12px; color: #a06a3b; font-weight: bold; }
+  .title { font-size: 16px; font-weight: bold; margin: 2px 0 6px; }
+  .meta { font-size: 13px; color: #7a6a5c; line-height: 1.6; }
+  .tags { margin-top: 8px; display: flex; gap: 6px; flex-wrap: wrap; }
+  .tag { font-size: 11px; border-radius: 999px; padding: 3px 9px; background: #fdeef2; color: #d45d7e; }
+  .tag.dog { background: #e8f3e8; color: #4a8a4a; }
+  .tag.reg { background: #fff3e6; color: #e8734a; }
+  .cats { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+  .cats a { display: block; }
+  .cats img { width: 52px; height: 52px; object-fit: cover; border-radius: 10px; }
+  .links { margin-top: 10px; font-size: 12px; }
+  .links a { color: #d45d7e; text-decoration: none; font-weight: bold; margin-right: 12px; }
+  .empty { text-align: center; color: #b8a695; padding: 40px 0; font-size: 14px; line-height: 1.8; }
+  .cta-inner { background: #fff; border: 2px dashed #f2c9a4; border-radius: 16px; padding: 18px; text-align: center; margin-top: 24px; }
+  .cta-inner p { font-size: 13px; line-height: 1.7; }
+  .btn { display: inline-block; margin-top: 12px; background: linear-gradient(135deg, #ffb26b, #ff8fab); color: #fff; font-weight: bold; border-radius: 999px; padding: 12px 28px; text-decoration: none; font-size: 15px; border: none; cursor: pointer; }
+  footer { text-align: center; font-size: 11px; color: #b8a695; padding-bottom: 30px; }
+  /* calendar */
+  .cal-head { display: flex; justify-content: space-between; align-items: center; margin: 16px 4px 8px; }
+  .cal-head b { color: #a06a3b; }
+  .cal-head button { border: none; background: #fff; border-radius: 999px; width: 32px; height: 32px; font-size: 16px; color: #e8734a; cursor: pointer; box-shadow: 0 1px 4px rgba(200,150,100,.25); }
+  table.cal { width: 100%; border-collapse: separate; border-spacing: 3px; }
+  table.cal th { font-size: 11px; color: #a06a3b; padding: 4px 0; }
+  table.cal td { background: #fff; border-radius: 10px; vertical-align: top; padding: 5px; height: 64px; width: 14.28%; cursor: pointer; }
+  table.cal td.other { opacity: .35; }
+  table.cal td.today { outline: 2px solid #ff8fab; }
+  table.cal td .num { font-size: 12px; font-weight: bold; color: #7a6a5c; }
+  table.cal td.sun .num { color: #d45d7e; }
+  table.cal td.sat .num { color: #5b8dd9; }
+  .cal-ev { font-size: 9px; line-height: 1.3; background: #fdeef2; color: #d45d7e; border-radius: 5px; padding: 2px 4px; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cal-ev.dog { background: #e8f3e8; color: #4a8a4a; }
+  .cal-ev.reg { background: #fff3e6; color: #e8734a; font-weight: bold; }
+  /* form */
+  .form-card { background: #fff; border-radius: 16px; padding: 20px; box-shadow: 0 2px 10px rgba(200,150,100,.15); margin-top: 16px; }
+  .form-card label { display: block; font-size: 13px; font-weight: bold; color: #a06a3b; margin: 14px 0 5px; }
+  .form-card input, .form-card select, .form-card textarea { width: 100%; border: 2px solid #f2e2d2; border-radius: 10px; padding: 10px; font-size: 15px; font-family: inherit; background: #fffdf9; }
+  .row2 { display: flex; gap: 10px; } .row2 > div { flex: 1; }
+  .note { font-size: 12px; color: #b8a695; line-height: 1.7; margin-top: 12px; }
+  .hidden { display: none; }
+</style>
+<meta name="google-site-verification" content="CNAh6ha2tNXeiZnlHRnx11bhE-iClugGTjMpa4MbsYw" />
+<meta property="og:title" content="広島県の保護猫・保護犬 譲渡会カレンダー｜開催日程を無料検索">
+<meta property="og:description" content="広島県の譲渡会をまとめて検索。保護団体のイベント掲載も無料、登録なしでもOKです。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://joutokai-calendar.pages.dev/hiroshima.html">
+<meta property="og:image" content="https://joutokai-calendar.pages.dev/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- web-analytics enabled 2026-12-22 -->
+</head>
+<body>
+<header>
+  <h1>🐾 広島県の譲渡会カレンダー</h1>
+  <p>広島県の保護ねこ・保護いぬの譲渡会を集めました</p>
+</header>
+
+<div class="filters">
+  <button class="chip animal active" data-v="all">すべて</button>
+  <button class="chip animal" data-v="cat">🐱 ねこ</button>
+  <button class="chip animal" data-v="dog">🐶 いぬ</button>
+  <select class="chip" id="prefFilter"><option value="">全国</option></select>
+  <button class="chip period active" data-v="all">全期間</button>
+  <button class="chip period" data-v="weekend">今週末</button>
+  <button class="chip period" data-v="month">今月</button>
+  <button class="chip" id="viewToggle">📅 カレンダー</button>
+  <a class="chip" href="/thanks.html" style="text-decoration:none">💐 サンクス</a>
+  <a class="chip" href="/guide.html" style="text-decoration:none">🔰 初めてガイド</a>
+</div>
+
+<div id="areaLink" style="text-align:center;font-size:13px;padding:6px 16px 0"></div>
+<div class="wrap">
+    <div id="listView"><div class="empty">読み込み中…</div></div>
+  <div id="calView" class="hidden"></div>
+  <div id="dayDetail"></div>
+
+  <div class="cta-inner" id="ctaBox">
+    <p style="font-size:17px;font-weight:bold;color:#e8734a;margin-bottom:8px">譲渡会を載せる</p>
+    <p><b>譲渡会を開催する団体さんへ</b><br>
+    登録なしでも譲渡会を載せられます。<br>
+    団体登録すると、猫・犬たちの写真付きで紹介され、<br>Instagramでも紹介します。</p>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <a href="/org.html" style="flex:1;text-align:center;background:linear-gradient(135deg,#ffb26b,#ff8fab);color:#fff;font-weight:bold;border-radius:999px;padding:12px 8px;text-decoration:none;font-size:14px">登録団体さんはこちら</a>
+      <button id="openForm" style="flex:1;background:#fff;border:2px solid #f2c9a4;color:#a06a3b;font-weight:bold;border-radius:999px;padding:12px 8px;font-size:14px;cursor:pointer">未登録団体さんはこちら</button>
+    </div>
+  </div>
+
+  <div class="form-card hidden" id="formCard">
+    <h2 style="margin-top:0">譲渡会を載せる</h2>
+    <label>団体名 *</label>
+    <input id="fOrg" placeholder="例：○○保護猫の会">
+    <label>動物の種類 *</label>
+    <select id="fAnimal">
+      <option value="cat">🐱 ねこ</option>
+      <option value="dog">🐶 いぬ</option>
+      <option value="both">ねこ・いぬ両方</option>
+      <option value="other">その他</option>
+    </select>
+    <label>譲渡会の名前</label>
+    <input id="fTitle" placeholder="例：保護猫譲渡会（空欄でもOK）">
+    <div class="row2">
+      <div><label>日付 *</label><input id="fDate" type="date"></div>
+      <div><label>都道府県 *</label><select id="fPref"></select></div>
+    </div>
+    <div class="row2">
+      <div><label>開始時間</label><input id="fStart" type="time"></div>
+      <div><label>終了時間</label><input id="fEnd" type="time"></div>
+    </div>
+    <label>市区町村</label>
+    <input id="fCity" placeholder="例：横瀬町">
+    <label>会場</label>
+    <input id="fVenue" placeholder="例：○○会館">
+    <label>Instagram・Threads投稿のリンク *</label>
+    <input id="fIg" placeholder="https://www.instagram.com/p/... または https://www.threads.com/@.../post/...">
+    <label>ひとこと（任意）</label>
+    <textarea id="fNote" rows="2" placeholder="例：予約不要、駐車場あり"></textarea>
+    <button class="btn" id="submitBtn" style="width:100%">送信する</button>
+    <p class="note">※ なりすまし防止のため、Instagram・Threads投稿のリンクを確認してから公開します（ThreadsのURLでも大丈夫です。通常1日以内）。<br>
+    ※ 団体登録すると、投稿のたびの確認が不要になり、猫・犬たちの写真付きで紹介されます。</p>
+  </div>
+
+  <div class="form-card hidden" id="thanksCard">
+    <h2 style="margin-top:0">ありがとうございます🐾</h2>
+    <p style="font-size:14px;line-height:1.8">譲渡会の情報をお預かりしました。Instagram・Threads投稿を確認してから公開します。</p>
+    <p style="font-size:14px;line-height:1.8;margin-top:12px"><b>団体登録すると、もっと便利に。</b><br>
+    ・登録した猫たちはInstagramでも紹介されます<br>
+    ・物資募集（にゃんボックス）や里親募集も載せられます<br>
+    ・譲渡会の掲載も確認なしでそのまま公開されます</p>
+    <a class="btn" href="https://rescue-ops.netlify.app/" target="_blank" rel="noopener">団体登録はこちら</a>
+  </div>
+</div>
+
+<footer>
+  <a href="/guide.html" style="color:#d45d7e;font-weight:bold;text-decoration:none;margin:0 8px">初めてガイド</a>
+  <a href="/thanks.html" style="color:#d45d7e;font-weight:bold;text-decoration:none;margin:0 8px">サンクス</a>
+  <a href="/org.html" style="color:#d45d7e;font-weight:bold;text-decoration:none;margin:0 8px">団体ページ（ログイン）</a>
+  <a href="/legal.html" style="color:#d45d7e;font-weight:bold;text-decoration:none;margin:0 8px">利用規約・プライバシー</a>
+  <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:12px 0" data-sister-sites>
+<a href="https://rescue-cat-app.pages.dev/" style="padding:6px 12px;border-radius:999px;background:#fff;border:1px solid #e7e5e4;color:#57534e;font-size:12px;text-decoration:none">🐾 RescuCat・支援金</a>
+<a href="https://nyanbox-support.pages.dev/wishlist" style="padding:6px 12px;border-radius:999px;background:#fff;border:1px solid #e7e5e4;color:#57534e;font-size:12px;text-decoration:none">📦 にゃんボックス・物資支援</a>
+<a href="https://rescue-ops.netlify.app/" style="padding:6px 12px;border-radius:999px;background:#fff;border:1px solid #e7e5e4;color:#57534e;font-size:12px;text-decoration:none">📋 RescueOps・団体運営</a>
+<a href="https://nyanstagram.pages.dev/" style="padding:6px 12px;border-radius:999px;background:#fff;border:1px solid #e7e5e4;color:#57534e;font-size:12px;text-decoration:none">🐱 にゃんスタグラム</a>
+<span style="padding:6px 12px;border-radius:999px;background:#fef3c7;color:#b45309;font-weight:bold;font-size:12px">📅 譲渡会カレンダー（今ここ）</span>
+</div>
+<div style="margin-top:10px">保護ねこ・保護いぬ支援 RescuCat 運営事務局</div>
+</footer>
+
+<script>
+const SUPABASE_URL = 'https://fknneasutspaonhvmsae.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_bXjpXwx8EY2PBn3E6FqT8A_3s18sjFJ';
+const PREFS = ['北海道','青森県','岩手県','宮城県','秋田県','山形県','福島県','茨城県','栃木県','群馬県','埼玉県','千葉県','東京都','神奈川県','新潟県','富山県','石川県','福井県','山梨県','長野県','岐阜県','静岡県','愛知県','三重県','滋賀県','京都府','大阪府','兵庫県','奈良県','和歌山県','鳥取県','島根県','岡山県','広島県','山口県','徳島県','香川県','愛媛県','高知県','広島県','佐賀県','長崎県','熊本県','大分県','宮崎県','鹿児島県','沖縄県'];
+const WDAY = ['日','月','火','水','木','金','土'];
+
+let events = [];
+let animalFilter = 'all';
+let prefFilter = '広島県';
+let periodFilter = 'all';
+let viewMode = 'list';
+let calCursor = new Date(); calCursor.setDate(1);
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+PREFS.forEach(p => {
+  $('prefFilter').insertAdjacentHTML('beforeend', `<option value="${p}">${p}</option>`);
+  $('fPref').insertAdjacentHTML('beforeend', `<option value="${p}">${p}</option>`);
+});
+$('prefFilter').value = '広島県';
+
+async function load() {
+  const today = new Date().toISOString().slice(0,10);
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/events?select=*&status=eq.approved&event_date=gte.${today}&order=event_date.asc`, {
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
+  });
+  events = res.ok ? await res.json() : [];
+  // 同日・同会場なら登録団体を優先
+  events.sort((a,b) =>
+    a.event_date.localeCompare(b.event_date) ||
+    String(a.venue||'').localeCompare(String(b.venue||'')) ||
+    (b.organization_id ? 1 : 0) - (a.organization_id ? 1 : 0));
+  render();
+}
+
+const dateStr = d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+
+function inPeriod(eventDate) {
+  if (periodFilter === 'all') return true;
+  const now = new Date(); now.setHours(0,0,0,0);
+  if (periodFilter === 'month') {
+    return eventDate.slice(0,7) === dateStr(now).slice(0,7);
+  }
+  // 今週末：直近の土曜〜日曜（土日なら今週末の残り）
+  const dow = now.getDay();
+  const sat = new Date(now);
+  sat.setDate(now.getDate() + (dow === 0 ? -1 : 6 - dow));
+  const sun = new Date(sat); sun.setDate(sat.getDate() + 1);
+  return eventDate >= dateStr(now) && eventDate >= dateStr(sat) && eventDate <= dateStr(sun);
+}
+
+function filtered() {
+  return events.filter(e =>
+    (animalFilter === 'all' || e.animal_type === animalFilter || e.animal_type === 'both') &&
+    (!prefFilter || e.prefecture === prefFilter) &&
+    inPeriod(e.event_date));
+}
+
+function animalTag(e) {
+  if (e.animal_type === 'dog') return '<span class="tag dog">🐶 いぬ</span>';
+  if (e.animal_type === 'both') return '<span class="tag">🐱🐶 ねこ・いぬ</span>';
+  if (e.animal_type === 'other') return '<span class="tag">🐾 その他</span>';
+  return '<span class="tag">🐱 ねこ</span>';
+}
+
+function cardHtml(e) {
+  const d = new Date(e.event_date + 'T00:00:00');
+  const diff = Math.round((d - new Date(new Date().toDateString())) / 86400000);
+  const count = diff === 0 ? '今日' : diff === 1 ? '明日' : `あと${diff}日`;
+  const time = e.start_time ? `🕐 ${esc(e.start_time.slice(0,5))}${e.end_time ? '〜' + esc(e.end_time.slice(0,5)) : ''}<br>` : '';
+  const place = [e.prefecture, e.city].filter(Boolean).join(' ');
+  const venue = e.venue ? `📍 ${esc(e.venue)}${place ? `（${esc(place)}）` : ''}` : (place ? `📍 ${esc(place)}` : '');
+  return `<div class="card">
+    <div class="date"><div class="d">${d.getDate()}</div><div class="w">${d.getMonth()+1}月 ${WDAY[d.getDay()]}曜</div><span class="count">${count}</span></div>
+    <div class="body">
+      <div class="org">${esc(e.org_name)}${place ? `（${esc(place)}）` : ''}</div>
+      <div class="title">${esc(e.title)}</div>
+      <div class="meta">${time}${venue}${e.note ? `<br>${esc(e.note)}` : ''}</div>
+      <div class="tags">${animalTag(e)}${e.organization_id ? '<span class="tag reg">登録団体</span>' : ''}</div>
+      ${e.organization_id ? `<div class="cats" data-org="${e.organization_id}"></div>` : ''}
+      <div class="links">${e.organization_id ? `<a href="https://nyanstagram.pages.dev/?org=${e.organization_id}" target="_blank" rel="noopener">参加する子たちを見る →</a>` : ''}${e.ig_url ? `<a href="${esc(e.ig_url)}" target="_blank" rel="noopener">投稿を見る →</a>` : ''}</div>
+    </div>
+  </div>`;
+}
+
+function renderList() {
+  const list = filtered();
+  if (!list.length) {
+    $('listView').innerHTML = '<div class="empty">この条件の譲渡会は、まだ載っていません。<br>開催する団体さんは、下から載せられます🐾</div>';
+    return;
+  }
+  let html = '', section = '';
+  for (const e of list) {
+    const d = new Date(e.event_date + 'T00:00:00');
+    const s = `${d.getFullYear()}年${d.getMonth()+1}月`;
+    if (s !== section) { section = s; html += `<h2>${s}</h2>`; }
+    html += cardHtml(e);
+  }
+  $('listView').innerHTML = html;
+}
+
+function renderCal() {
+  const y = calCursor.getFullYear(), m = calCursor.getMonth();
+  const first = new Date(y, m, 1);
+  const start = new Date(y, m, 1 - first.getDay());
+  const _t=new Date(); const todayStr = _t.getFullYear()+'-'+String(_t.getMonth()+1).padStart(2,'0')+'-'+String(_t.getDate()).padStart(2,'0');
+  const byDate = {};
+  filtered().forEach(e => { (byDate[e.event_date] ??= []).push(e); });
+  let html = `<div class="cal-head"><button id="calPrev">‹</button><b>${y}年${m+1}月</b><button id="calNext">›</button></div><table class="cal"><tr>${WDAY.map(w=>`<th>${w}</th>`).join('')}</tr>`;
+  for (let week = 0; week < 6; week++) {
+    html += '<tr>';
+    for (let dow = 0; dow < 7; dow++) {
+      const d = new Date(start); d.setDate(start.getDate() + week*7 + dow);
+      const ds = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+      const evs = byDate[ds] || [];
+      html += `<td class="${d.getMonth()!==m?'other':''} ${ds===todayStr?'today':''} ${dow===0?'sun':dow===6?'sat':''}" data-date="${ds}">
+        <div class="num">${d.getDate()}</div>
+        ${evs.slice(0,3).map(e=>`<div class="cal-ev ${e.animal_type==='dog'?'dog':''} ${e.organization_id?'reg':''}">${esc(e.org_name)}</div>`).join('')}
+        ${evs.length>3?`<div class="cal-ev">他${evs.length-3}件</div>`:''}
+      </td>`;
+    }
+    html += '</tr>';
+    if (week === 4 && new Date(start.getTime() + 35*86400000).getMonth() !== m) break;
+  }
+  html += '</table>';
+  $('calView').innerHTML = html;
+  $('calPrev').onclick = () => { calCursor.setMonth(calCursor.getMonth()-1); renderCal(); };
+  $('calNext').onclick = () => { calCursor.setMonth(calCursor.getMonth()+1); renderCal(); };
+  document.querySelectorAll('table.cal td').forEach(td => {
+    td.onclick = () => {
+      const list = (byDate[td.dataset.date] || []);
+      const d = new Date(td.dataset.date + 'T00:00:00');
+      $('dayDetail').innerHTML = list.length
+        ? `<h2>${d.getMonth()+1}月${d.getDate()}日（${WDAY[d.getDay()]}）の譲渡会</h2>` + list.map(cardHtml).join('')
+        : '';
+      if (list.length) $('dayDetail').scrollIntoView({ behavior: 'smooth' });
+    };
+  });
+}
+
+async function enrichCats() {
+  const orgIds = [...new Set(filtered().filter(e => e.organization_id).map(e => e.organization_id))];
+  for (const orgId of orgIds) {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/cats?select=id,name,image_url&organization_id=eq.${orgId}&is_public=eq.true&image_url=not.is.null&limit=6`, {
+      headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
+    });
+    if (!res.ok) continue;
+    const cats = await res.json();
+    document.querySelectorAll(`.cats[data-org="${orgId}"]`).forEach(box => {
+      box.innerHTML = cats.map(c => `<a href="https://rescue-cat-app.pages.dev/?cat=${c.id}" target="_blank" rel="noopener" title="${esc(c.name)}"><img src="${esc(c.image_url)}" alt="${esc(c.name)}" loading="lazy"></a>`).join('');
+    });
+  }
+}
+
+function render() {
+  $('listView').classList.toggle('hidden', viewMode !== 'list');
+  $('calView').classList.toggle('hidden', viewMode !== 'cal');
+  if (viewMode === 'list') { renderList(); $('dayDetail').innerHTML = ''; enrichCats(); }
+  else renderCal();
+}
+
+document.querySelectorAll('.chip.animal').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.chip.animal').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    animalFilter = btn.dataset.v;
+    render();
+  };
+});
+const AREA_PAGES = { '広島県': '/hiroshima.html' };
+function updateAreaLink() {
+  const url = AREA_PAGES[prefFilter];
+  $('areaLink').innerHTML = url && !Object.values(AREA_PAGES).some(u=>location.pathname.includes(u.replace('.html','')))
+    ? '<a href="' + url + '" style="color:#d45d7e;font-weight:bold">' + prefFilter + 'の譲渡会ページはこちら →</a>' : '';
+}
+['change','input'].forEach(ev => $('prefFilter').addEventListener(ev, e => { prefFilter = e.target.value; updateAreaLink(); render(); }));
+updateAreaLink();
+document.querySelectorAll('.chip.period').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.chip.period').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    periodFilter = btn.dataset.v;
+    if (periodFilter !== 'all') { calCursor = new Date(); calCursor.setDate(1); }
+    render();
+  };
+});
+$('viewToggle').onclick = () => {
+  viewMode = viewMode === 'list' ? 'cal' : 'list';
+  $('viewToggle').textContent = viewMode === 'list' ? '📅 カレンダー' : '📋 リスト';
+  $('viewToggle').classList.toggle('active', viewMode === 'cal');
+  render();
+};
+
+$('openForm').onclick = () => {
+  $('formCard').classList.remove('hidden');
+  $('formCard').scrollIntoView({ behavior: 'smooth' });
+};
+
+$('submitBtn').onclick = async () => {
+  const org = $('fOrg').value.trim();
+  const date = $('fDate').value;
+  const ig = $('fIg').value.trim();
+  if (!org || !date || !ig) { alert('団体名・日付・Instagram・Threads投稿のリンクは必須です'); return; }
+  if (!/^https:\/\/(www\.)?(instagram\.com|threads\.(com|net))\//.test(ig)) { alert('InstagramまたはThreadsの投稿リンクを入れてください'); return; }
+  $('submitBtn').disabled = true;
+  $('submitBtn').textContent = '送信中…';
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/events`, {
+    method: 'POST',
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+    body: JSON.stringify({
+      org_name: org,
+      animal_type: $('fAnimal').value,
+      title: $('fTitle').value.trim() || '譲渡会',
+      event_date: date,
+      start_time: $('fStart').value || null,
+      end_time: $('fEnd').value || null,
+      prefecture: $('fPref').value,
+      city: $('fCity').value.trim() || null,
+      venue: $('fVenue').value.trim() || null,
+      ig_url: ig,
+      note: $('fNote').value.trim() || null,
+      source: 'form',
+      status: 'pending'
+    })
+  });
+  if (res.ok) {
+    $('formCard').classList.add('hidden');
+    $('ctaBox').classList.add('hidden');
+    $('thanksCard').classList.remove('hidden');
+    $('thanksCard').scrollIntoView({ behavior: 'smooth' });
+  } else {
+    alert('送信に失敗しました。時間をおいてもう一度お試しください');
+    $('submitBtn').disabled = false;
+    $('submitBtn').textContent = '送信する';
+  }
+};
+
+load();
+</script>
+<!-- 困ったボタン FAQ (2026-12-15, AIなし) -->
+<style>
+#faqBtn{position:fixed;right:14px;bottom:14px;z-index:9999;display:flex;align-items:center;gap:6px;background:linear-gradient(135deg,#ffb26b,#ff8fab);color:#fff;border:none;border-radius:999px;padding:8px 14px 8px 8px;font-weight:800;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;font-family:inherit}
+#faqBtn .cat{font-size:26px;line-height:1;background:#fff;border-radius:50%;width:38px;height:38px;display:flex;align-items:center;justify-content:center}
+#faqPanel{position:fixed;right:12px;bottom:76px;z-index:9999;width:min(92vw,360px);max-height:72vh;background:#fff;border-radius:18px;box-shadow:0 10px 32px rgba(0,0,0,.28);display:none;flex-direction:column;overflow:hidden;font-family:sans-serif;text-align:left}
+#faqPanel.open{display:flex}
+#faqHead{background:#fff3e6;padding:12px 14px;font-weight:800;color:#9a3412;display:flex;justify-content:space-between;align-items:center}
+#faqSearch{margin:10px 12px 4px;padding:9px 12px;border:1px solid #e7e5e4;border-radius:999px;font-size:14px;width:calc(100% - 24px);box-sizing:border-box}
+#faqList{overflow-y:auto;padding:8px 12px 14px}
+.faqQ{display:block;width:100%;text-align:left;background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:10px 12px;margin:6px 0;font-size:14px;font-weight:700;color:#44403c;cursor:pointer;font-family:inherit}
+.faqA{display:none;background:#fafaf9;border-radius:12px;padding:10px 12px;margin:0 0 8px;font-size:13.5px;line-height:1.7;color:#44403c}
+.faqA.open{display:block}
+.faqA a{color:#d45d7e;font-weight:700}
+#faqFoot{padding:10px 14px;border-top:1px solid #f5f5f4;font-size:12.5px;color:#78716c;line-height:1.6}
+</style>
+<button id="faqBtn" aria-label="困ったときの案内"><span class="cat">🐱</span>困った？</button>
+<div id="faqPanel" role="dialog" aria-label="よくある質問">
+  <div id="faqHead"><span>🐱 にゃんコンシェルジュ</span><button id="faqClose" style="border:none;background:none;font-size:18px;cursor:pointer" aria-label="閉じる">✕</button></div>
+  <input id="faqSearch" type="search" placeholder="キーワードで探す（例：掲載）">
+  <div id="faqList"></div>
+  <div id="faqFoot">答えが見つからないときは、運営へ<a href="mailto:ken.c.1173.surf@gmail.com">メール</a>か、<a href="https://line.me/R/ti/p/%40863iueod" target="_blank" rel="noopener">LINE公式「管理人」</a>へどうぞ。</div>
+</div>
+<script>
+(function(){
+var FAQ=[
+["譲渡会カレンダーって何？","保護ねこ・保護いぬの譲渡会の日程を集めたページです。登録団体・未登録団体どちらの譲渡会も載せられます。見るだけなら登録は不要です。"],
+["近くの譲渡会を探したい","上のボタンで「ねこ／いぬ」を選び、都道府県を選ぶと絞り込めます。「今週末」「今月」ボタンで期間でも絞り込めます。「📅 カレンダー」ボタンで月表示にも切り替えられます。"],
+["譲渡会に行きたい。予約は必要？","予約や参加条件は団体ごとに違います。各譲渡会の「投稿を見る」から、元の投稿で確認してください。分からないときは、開催団体へ直接お問い合わせください。"],
+["犬の譲渡会も載っている？","はい、保護いぬの譲渡会も載せられます。上の「🐶 いぬ」ボタンで絞り込めます。"],
+["譲渡会を載せたい（団体登録していない）","ページ下の「譲渡会を載せる」から「未登録団体さんはこちら」を押してください。団体名・日付・都道府県・Instagram・Threads投稿のリンクが必須です（ThreadsのURLでも大丈夫です）。なりすまし防止のため、投稿を確認してから公開します（通常1日以内）。"],
+["Instagramをやっていないと載せられない？","Threadsの投稿URLでも大丈夫です。未登録団体の申し込みでは、確認のためInstagramまたはThreadsの投稿リンクが必要です。どちらもない場合は、下の連絡先から運営へご相談ください。"],
+["団体登録すると何が違うの？","掲載のたびの確認が不要になり、そのまま公開されます。登録した猫・犬たちの写真付きで紹介され、同じ日・同じ会場では登録団体が先に並びます。Instagramでも紹介します。"],
+["登録団体はどこから掲載するの？","ページ下の「登録団体さんはこちら」か、フッターの「団体ページ（ログイン）」からどうぞ。ログインは5サイト共通です。<br><a href='/org.html'>団体ページへ</a>"],
+["掲載した譲渡会を直したい・消したい","登録団体は団体ページから編集・削除できます。未登録で申し込んだ場合は、下の連絡先から運営へ、団体名と日付を添えてご連絡ください。"],
+["中止・延期になったら？","登録団体は団体ページから内容を直すか削除してください。未登録の場合は運営へご連絡ください。来場予定の方へのお知らせは、元のInstagram・Threads投稿でもお願いします。"],
+["「サンクス」って何？","譲渡会のレポートや、卒業（正式譲渡）の報告を載せるページです。上の「💐 サンクス」ボタンから見られます。"],
+["LINEからも掲載できる？","登録団体は、LINE公式「管理人」から譲渡会やサンクスの登録もできます（内容を確認してから実行します）。編集・削除はサイト側でどうぞ。まずLINE連携が済んでいるかご確認ください。"],
+["ログイン・パスワードで困っている","ログインは5サイト共通のページです。パスワードを忘れたら、共通ログインページの再設定からどうぞ。変更すると全サイトで変わります。<br><a href='https://nyanstagram.pages.dev/login.html'>共通ログインページへ</a>"],
+["団体として登録したい","まず共通ログインでアカウントを作り、LINE連携まで済ませるのがおすすめです。団体・猫の登録はRescueOpsが入口で、登録した猫はにゃんスタグラムやRescuCatにもつながります。"],
+["他のサイトは何があるの？","にゃんスタグラム（保護ねこ投稿の入口）、RescuCat（支援金・里親）、にゃんボックス（物資支援）、RescueOps（団体・猫の登録管理）、そしてここ、譲渡会カレンダーです。ログインは全部共通です。"]
+];
+var list=document.getElementById('faqList');
+function render(q){
+  list.innerHTML='';
+  var n=0;
+  FAQ.forEach(function(item){
+    if(q && (item[0]+item[1]).indexOf(q)===-1) return;
+    n++;
+    var b=document.createElement('button');b.className='faqQ';b.textContent='Q. '+item[0];
+    var a=document.createElement('div');a.className='faqA';a.innerHTML=item[1];
+    b.onclick=function(){a.classList.toggle('open');};
+    list.appendChild(b);list.appendChild(a);
+  });
+  if(!n) list.innerHTML='<p style="font-size:13px;color:#78716c;padding:8px 2px">見つかりませんでした。別の言葉で探すか、下の連絡先へどうぞ。</p>';
+}
+render('');
+document.getElementById('faqSearch').addEventListener('input',function(e){render(e.target.value.trim());});
+var panel=document.getElementById('faqPanel');
+document.getElementById('faqBtn').onclick=function(){panel.classList.toggle('open');};
+document.getElementById('faqClose').onclick=function(){panel.classList.remove('open');};
+})();
+</script>
+</body>
+</html>

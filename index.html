@@ -340,10 +340,10 @@ document.querySelectorAll('.chip.animal').forEach(btn => {
     render();
   };
 });
-const AREA_PAGES = { '福岡県': '/fukuoka.html' };
+const AREA_PAGES = { '福岡県': '/fukuoka.html', '宮城県': '/miyagi.html', '広島県': '/hiroshima.html' };
 function updateAreaLink() {
   const url = AREA_PAGES[prefFilter];
-  $('areaLink').innerHTML = url && !location.pathname.includes('fukuoka')
+  $('areaLink').innerHTML = url && !Object.values(AREA_PAGES).some(u=>location.pathname.includes(u.replace('.html','')))
     ? '<a href="' + url + '" style="color:#d45d7e;font-weight:bold">' + prefFilter + 'の譲渡会ページはこちら →</a>' : '';
 }
 ['change','input'].forEach(ev => $('prefFilter').addEventListener(ev, e => { prefFilter = e.target.value; updateAreaLink(); render(); }));

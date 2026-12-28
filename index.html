@@ -195,7 +195,7 @@ PREFS.forEach(p => {
 
 async function load() {
   const today = new Date().toISOString().slice(0,10);
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/events?select=*&status=eq.approved&event_date=gte.${today}&order=event_date.asc`, {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/events?select=*&status=eq.approved&order=event_date.asc`, {
     headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
   });
   events = res.ok ? await res.json() : [];
@@ -232,8 +232,9 @@ function inPeriod(eventDate) {
   return eventDate >= dateStr(now) && eventDate >= dateStr(sat) && eventDate <= dateStr(sun);
 }
 
-function filtered() {
-  return events.filter(e =>
+function filtered(includePast=false) {
+  const todayStr = dateStr(new Date());
+  return events.filter(e => (includePast || e.event_date >= todayStr) &&
     (animalFilter === 'all' || e.animal_type === animalFilter || e.animal_type === 'both') &&
     (!prefFilter || e.prefecture === prefFilter) &&
     inPeriod(e.event_date));
@@ -249,7 +250,7 @@ function animalTag(e) {
 function cardHtml(e) {
   const d = new Date(e.event_date + 'T00:00:00');
   const diff = Math.round((d - new Date(new Date().toDateString())) / 86400000);
-  const count = diff === 0 ? '今日' : diff === 1 ? '明日' : `あと${diff}日`;
+  const count = diff === 0 ? '今日' : diff === 1 ? '明日' : diff < 0 ? '終了' : `あと${diff}日`;
   const time = e.start_time ? `🕐 ${esc(e.start_time.slice(0,5))}${e.end_time ? '〜' + esc(e.end_time.slice(0,5)) : ''}<br>` : '';
   const place = [e.prefecture, e.city].filter(Boolean).join(' ');
   const venue = e.venue ? `📍 ${esc(e.venue)}${place ? `（${esc(place)}）` : ''}` : (place ? `📍 ${esc(place)}` : '');
@@ -288,7 +289,7 @@ function renderCal() {
   const start = new Date(y, m, 1 - first.getDay());
   const _t=new Date(); const todayStr = _t.getFullYear()+'-'+String(_t.getMonth()+1).padStart(2,'0')+'-'+String(_t.getDate()).padStart(2,'0');
   const byDate = {};
-  filtered().forEach(e => { (byDate[e.event_date] ??= []).push(e); });
+  filtered(true).forEach(e => { (byDate[e.event_date] ??= []).push(e); });
   let html = `<div class="cal-head"><button id="calPrev">‹</button><b>${y}年${m+1}月</b><button id="calNext">›</button></div><table class="cal"><tr>${WDAY.map(w=>`<th>${w}</th>`).join('')}</tr>`;
   for (let week = 0; week < 6; week++) {
     html += '<tr>';

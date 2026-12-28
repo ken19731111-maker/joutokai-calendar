@@ -79,6 +79,7 @@
 <header>
   <h1>🐾 譲渡会カレンダー</h1>
   <p>保護ねこ・保護いぬの譲渡会を、全国から集めました</p>
+  <p id="heldCount" style="font-size:13px;margin-top:6px"></p>
 </header>
 
 <div class="filters">
@@ -198,6 +199,15 @@ async function load() {
     headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
   });
   events = res.ok ? await res.json() : [];
+  try {
+    const past = await fetch(`${SUPABASE_URL}/rest/v1/events?select=id&status=eq.approved&event_date=lt.${today}`, {
+      headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
+    });
+    if (past.ok) {
+      const n = (await past.json()).length;
+      if (n > 0) $('heldCount').textContent = `🐾 これまで ${n} 回の譲渡会開催を応援しました`;
+    }
+  } catch(e) {}
   // 同日・同会場なら登録団体を優先
   events.sort((a,b) =>
     a.event_date.localeCompare(b.event_date) ||

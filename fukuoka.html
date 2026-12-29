@@ -341,7 +341,7 @@ document.querySelectorAll('.chip.animal').forEach(btn => {
     render();
   };
 });
-const AREA_PAGES = { '福岡県': '/fukuoka.html', '宮城県': '/miyagi.html', '広島県': '/hiroshima.html', '埼玉県': '/saitama.html', '神奈川県': '/kanagawa.html', '東京都': '/tokyo.html', '愛知県': '/aichi.html', '大阪府': '/osaka.html' };
+const AREA_PAGES = { '福岡県': '/fukuoka.html', '宮城県': '/miyagi.html', '広島県': '/hiroshima.html', '埼玉県': '/saitama.html', '神奈川県': '/kanagawa.html', '東京都': '/tokyo.html', '愛知県': '/aichi.html', '大阪府': '/osaka.html', '岐阜県': '/gifu.html', '鹿児島県': '/kagoshima.html', '静岡県': '/shizuoka.html', '京都府': '/kyoto.html' };
 function updateAreaLink() {
   const url = AREA_PAGES[prefFilter];
   $('areaLink').innerHTML = url && !Object.values(AREA_PAGES).some(u=>location.pathname.includes(u.replace('.html','')))

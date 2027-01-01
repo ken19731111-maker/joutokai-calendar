@@ -50,6 +50,7 @@
   table.cal td { background: #fff; border-radius: 10px; vertical-align: top; padding: 5px; height: 64px; width: 14.28%; cursor: pointer; }
   table.cal td.other { opacity: .35; }
   table.cal td.today { outline: 2px solid #ff8fab; }
+  table.cal td.selected { outline: 2px solid #e8734a; background: #fff3e6; }
   table.cal td .num { font-size: 12px; font-weight: bold; color: #7a6a5c; }
   table.cal td.sun .num { color: #d45d7e; }
   table.cal td.sat .num { color: #5b8dd9; }
@@ -89,16 +90,14 @@
   <button class="chip period active" data-v="all">全期間</button>
   <button class="chip period" data-v="weekend">今週末</button>
   <button class="chip period" data-v="month">今月</button>
-  <button class="chip active" id="viewToggle">📋 リスト</button>
   <a class="chip" href="/thanks.html" style="text-decoration:none">💐 サンクス</a>
   <a class="chip" href="/guide.html" style="text-decoration:none">🔰 初めてガイド</a>
 </div>
 
 <div id="areaLink" style="text-align:center;font-size:13px;padding:6px 16px 0"></div>
 <div class="wrap">
-    <div id="listView" class="hidden"></div>
   <div id="calView"><div class="empty">読み込み中…</div></div>
-  <div id="dayDetail"></div>
+  <div id="listView"><div class="empty">読み込み中…</div></div>
 
   <div class="cta-inner" id="ctaBox">
     <p style="font-size:17px;font-weight:bold;color:#e8734a;margin-bottom:8px">譲渡会を載せる</p>
@@ -174,14 +173,14 @@
 <script>
 const SUPABASE_URL = 'https://fknneasutspaonhvmsae.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_bXjpXwx8EY2PBn3E6FqT8A_3s18sjFJ';
-const PREFS = ['北海道','青森県','岩手県','宮城県','秋田県','山形県','福島県','茨城県','栃木県','群馬県','大阪府','千葉県','東京都','神奈川県','新潟県','富山県','石川県','福井県','山梨県','長野県','岐阜県','静岡県','愛知県','三重県','滋賀県','京都府','大阪府','兵庫県','奈良県','和歌山県','鳥取県','島根県','岡山県','広島県','山口県','徳島県','香川県','愛媛県','高知県','福岡県','佐賀県','長崎県','熊本県','大分県','宮崎県','鹿児島県','沖縄県'];
+const PREFS = ['北海道','青森県','岩手県','宮城県','秋田県','山形県','福島県','茨城県','栃木県','群馬県','埼玉県','千葉県','東京都','神奈川県','新潟県','富山県','石川県','福井県','山梨県','長野県','岐阜県','静岡県','愛知県','三重県','滋賀県','京都府','大阪府','兵庫県','奈良県','和歌山県','鳥取県','島根県','岡山県','広島県','山口県','徳島県','香川県','愛媛県','高知県','福岡県','佐賀県','長崎県','熊本県','大分県','宮崎県','鹿児島県','沖縄県'];
 const WDAY = ['日','月','火','水','木','金','土'];
 
 let events = [];
 let animalFilter = 'all';
 let prefFilter = '大阪府';
 let periodFilter = 'all';
-let viewMode = 'cal';
+let selectedDate = '';
 let calCursor = new Date(); calCursor.setDate(1);
 
 const $ = id => document.getElementById(id);
@@ -223,11 +222,12 @@ function inPeriod(eventDate) {
   return eventDate >= dateStr(now) && eventDate >= dateStr(sat) && eventDate <= dateStr(sun);
 }
 
-function filtered() {
-  return events.filter(e =>
+function filtered(includePast=false, ignorePeriod=false) {
+  const todayStr = dateStr(new Date());
+  return events.filter(e => (includePast || e.event_date >= todayStr) &&
     (animalFilter === 'all' || e.animal_type === animalFilter || e.animal_type === 'both') &&
     (!prefFilter || e.prefecture === prefFilter) &&
-    inPeriod(e.event_date));
+    (ignorePeriod || inPeriod(e.event_date)));
 }
 
 function animalTag(e) {
@@ -257,17 +257,33 @@ function cardHtml(e) {
   </div>`;
 }
 
+const prefRank = p => { const i = PREFS.indexOf(p); return i < 0 ? PREFS.length : i; };
+function sortForList(list) {
+  // 都道府県を最優先（北から南）、次に日付順。同日・同会場は登録団体を先に
+  return [...list].sort((a,b) =>
+    prefRank(a.prefecture) - prefRank(b.prefecture) ||
+    String(a.prefecture||'').localeCompare(String(b.prefecture||'')) ||
+    a.event_date.localeCompare(b.event_date) ||
+    String(a.venue||'').localeCompare(String(b.venue||'')) ||
+    (b.organization_id ? 1 : 0) - (a.organization_id ? 1 : 0));
+}
+
 function renderList() {
-  const list = filtered();
+  let list, html = '';
+  if (selectedDate) {
+    const d = new Date(selectedDate + 'T00:00:00');
+    html += `<h2>${d.getMonth()+1}月${d.getDate()}日（${WDAY[d.getDay()]}）の譲渡会</h2>`;
+    list = sortForList(filtered(true, true).filter(e => e.event_date === selectedDate));
+  } else {
+    list = sortForList(filtered());
+  }
   if (!list.length) {
-    $('listView').innerHTML = '<div class="empty">この条件の譲渡会は、まだ載っていません。<br>開催する団体さんは、下から載せられます🐾</div>';
+    $('listView').innerHTML = html + '<div class="empty">この条件の譲渡会は、まだ載っていません。<br>開催する団体さんは、下から載せられます🐾</div>';
     return;
   }
-  let html = '', section = '';
+  let section = '';
   for (const e of list) {
-    const d = new Date(e.event_date + 'T00:00:00');
-    const s = `${d.getFullYear()}年${d.getMonth()+1}月`;
-    if (s !== section) { section = s; html += `<h2>${s}</h2>`; }
+    if (!selectedDate && e.prefecture !== section) { section = e.prefecture; html += `<h2>${esc(section || 'その他')}</h2>`; }
     html += cardHtml(e);
   }
   $('listView').innerHTML = html;
@@ -279,7 +295,7 @@ function renderCal() {
   const start = new Date(y, m, 1 - first.getDay());
   const _t=new Date(); const todayStr = _t.getFullYear()+'-'+String(_t.getMonth()+1).padStart(2,'0')+'-'+String(_t.getDate()).padStart(2,'0');
   const byDate = {};
-  filtered().forEach(e => { (byDate[e.event_date] ??= []).push(e); });
+  sortForList(filtered(true, true)).forEach(e => { (byDate[e.event_date] ??= []).push(e); });
   let html = `<div class="cal-head"><button id="calPrev">‹</button><b>${y}年${m+1}月</b><button id="calNext">›</button></div><table class="cal"><tr>${WDAY.map(w=>`<th>${w}</th>`).join('')}</tr>`;
   for (let week = 0; week < 6; week++) {
     html += '<tr>';
@@ -287,7 +303,7 @@ function renderCal() {
       const d = new Date(start); d.setDate(start.getDate() + week*7 + dow);
       const ds = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
       const evs = byDate[ds] || [];
-      html += `<td class="${d.getMonth()!==m?'other':''} ${ds===todayStr?'today':''} ${dow===0?'sun':dow===6?'sat':''}" data-date="${ds}">
+      html += `<td class="${d.getMonth()!==m?'other':''} ${ds===todayStr?'today':''} ${ds===selectedDate?'selected':''} ${dow===0?'sun':dow===6?'sat':''}" data-date="${ds}">
         <div class="num">${d.getDate()}</div>
         ${evs.slice(0,3).map(e=>`<div class="cal-ev ${e.animal_type==='dog'?'dog':''} ${e.organization_id?'reg':''}">${esc(e.org_name)}</div>`).join('')}
         ${evs.length>3?`<div class="cal-ev">他${evs.length-3}件</div>`:''}
@@ -302,18 +318,16 @@ function renderCal() {
   $('calNext').onclick = () => { calCursor.setMonth(calCursor.getMonth()+1); renderCal(); };
   document.querySelectorAll('table.cal td').forEach(td => {
     td.onclick = () => {
-      const list = (byDate[td.dataset.date] || []);
-      const d = new Date(td.dataset.date + 'T00:00:00');
-      $('dayDetail').innerHTML = list.length
-        ? `<h2>${d.getMonth()+1}月${d.getDate()}日（${WDAY[d.getDay()]}）の譲渡会</h2>` + list.map(cardHtml).join('')
-        : '';
-      if (list.length) $('dayDetail').scrollIntoView({ behavior: 'smooth' });
+      selectedDate = td.dataset.date;
+      document.querySelectorAll('.chip.period').forEach(b => b.classList.remove('active'));
+      render();
+      $('listView').scrollIntoView({ behavior: 'smooth' });
     };
   });
 }
 
 async function enrichCats() {
-  const orgIds = [...new Set(filtered().filter(e => e.organization_id).map(e => e.organization_id))];
+  const orgIds = [...new Set([...document.querySelectorAll('.cats[data-org]')].map(b => b.dataset.org))];
   for (const orgId of orgIds) {
     const res = await fetch(`${SUPABASE_URL}/rest/v1/cats?select=id,name,image_url&organization_id=eq.${orgId}&is_public=eq.true&image_url=not.is.null&limit=6`, {
       headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
@@ -327,10 +341,9 @@ async function enrichCats() {
 }
 
 function render() {
-  $('listView').classList.toggle('hidden', viewMode !== 'list');
-  $('calView').classList.toggle('hidden', viewMode !== 'cal');
-  if (viewMode === 'list') { renderList(); $('dayDetail').innerHTML = ''; enrichCats(); }
-  else { $('dayDetail').innerHTML = ''; renderCal(); }
+  renderCal();
+  renderList();
+  enrichCats();
 }
 
 document.querySelectorAll('.chip.animal').forEach(btn => {
@@ -354,21 +367,12 @@ document.querySelectorAll('.chip.period').forEach(btn => {
     document.querySelectorAll('.chip.period').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     periodFilter = btn.dataset.v;
+    selectedDate = '';
     if (periodFilter !== 'all') { calCursor = new Date(); calCursor.setDate(1); }
-    // 今週末はリストで見やすく、全期間に戻したらカレンダー表示へ
-    if (periodFilter === 'weekend') viewMode = 'list';
-    else if (periodFilter === 'all') viewMode = 'cal';
-    $('viewToggle').textContent = viewMode === 'list' ? '📅 カレンダー' : '📋 リスト';
-    $('viewToggle').classList.toggle('active', viewMode === 'cal');
     render();
+    $('listView').scrollIntoView({ behavior: 'smooth' });
   };
 });
-$('viewToggle').onclick = () => {
-  viewMode = viewMode === 'list' ? 'cal' : 'list';
-  $('viewToggle').textContent = viewMode === 'list' ? '📅 カレンダー' : '📋 リスト';
-  $('viewToggle').classList.toggle('active', viewMode === 'cal');
-  render();
-};
 
 $('openForm').onclick = () => {
   $('formCard').classList.remove('hidden');
@@ -442,7 +446,7 @@ load();
 (function(){
 var FAQ=[
 ["譲渡会カレンダーって何？","保護ねこ・保護いぬの譲渡会の日程を集めたページです。登録団体・未登録団体どちらの譲渡会も載せられます。見るだけなら登録は不要です。"],
-["近くの譲渡会を探したい","上のボタンで「ねこ／いぬ」を選び、都道府県を選ぶと絞り込めます。「今週末」を選ぶと今週末の譲渡会がリストで出ます。「今月」ボタンで期間でも絞り込めます。「📋 リスト／📅 カレンダー」ボタンで表示も切り替えられます。"],
+["近くの譲渡会を探したい","上のボタンで「ねこ／いぬ」を選び、都道府県を選ぶと絞り込めます。カレンダーは一番上にあり、日付を押すとその日の譲渡会が下に出ます。「全期間／今週末／今月」を選ぶと、その期間の譲渡会がカレンダーの下に都道府県順・日付順で出ます。"],
 ["譲渡会に行きたい。予約は必要？","予約や参加条件は団体ごとに違います。各譲渡会の「投稿を見る」から、元の投稿で確認してください。分からないときは、開催団体へ直接お問い合わせください。"],
 ["犬の譲渡会も載っている？","はい、保護いぬの譲渡会も載せられます。上の「🐶 いぬ」ボタンで絞り込めます。"],
 ["譲渡会を載せたい（団体登録していない）","ページ下の「譲渡会を載せる」から「未登録団体さんはこちら」を押してください。団体名・日付・都道府県・Instagram・Threads投稿のリンクが必須です（ThreadsのURLでも大丈夫です）。なりすまし防止のため、投稿を確認してから公開します（通常1日以内）。"],

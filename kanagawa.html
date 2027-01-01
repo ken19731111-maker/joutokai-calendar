@@ -89,15 +89,15 @@
   <button class="chip period active" data-v="all">全期間</button>
   <button class="chip period" data-v="weekend">今週末</button>
   <button class="chip period" data-v="month">今月</button>
-  <button class="chip" id="viewToggle">📅 カレンダー</button>
+  <button class="chip active" id="viewToggle">📋 リスト</button>
   <a class="chip" href="/thanks.html" style="text-decoration:none">💐 サンクス</a>
   <a class="chip" href="/guide.html" style="text-decoration:none">🔰 初めてガイド</a>
 </div>
 
 <div id="areaLink" style="text-align:center;font-size:13px;padding:6px 16px 0"></div>
 <div class="wrap">
-    <div id="listView"><div class="empty">読み込み中…</div></div>
-  <div id="calView" class="hidden"></div>
+    <div id="listView" class="hidden"></div>
+  <div id="calView"><div class="empty">読み込み中…</div></div>
   <div id="dayDetail"></div>
 
   <div class="cta-inner" id="ctaBox">
@@ -181,7 +181,7 @@ let events = [];
 let animalFilter = 'all';
 let prefFilter = '神奈川県';
 let periodFilter = 'all';
-let viewMode = 'list';
+let viewMode = 'cal';
 let calCursor = new Date(); calCursor.setDate(1);
 
 const $ = id => document.getElementById(id);
@@ -330,7 +330,7 @@ function render() {
   $('listView').classList.toggle('hidden', viewMode !== 'list');
   $('calView').classList.toggle('hidden', viewMode !== 'cal');
   if (viewMode === 'list') { renderList(); $('dayDetail').innerHTML = ''; enrichCats(); }
-  else renderCal();
+  else { $('dayDetail').innerHTML = ''; renderCal(); }
 }
 
 document.querySelectorAll('.chip.animal').forEach(btn => {
@@ -347,7 +347,7 @@ function updateAreaLink() {
   $('areaLink').innerHTML = url && !Object.values(AREA_PAGES).some(u=>location.pathname.includes(u.replace('.html','')))
     ? '<a href="' + url + '" style="color:#d45d7e;font-weight:bold">' + prefFilter + 'の譲渡会ページはこちら →</a>' : '';
 }
-['change','input'].forEach(ev => $('prefFilter').addEventListener(ev, e => { prefFilter = e.target.value; updateAreaLink(); render(); }));
+['change','input'].forEach(ev => $('prefFilter').addEventListener(ev, e => { prefFilter = e.target.value; try { localStorage.setItem('joutokai_pref', prefFilter); } catch(_) {} updateAreaLink(); render(); }));
 updateAreaLink();
 document.querySelectorAll('.chip.period').forEach(btn => {
   btn.onclick = () => {
